@@ -123,17 +123,27 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .tiles{height:46px; background-color:var(--paper);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46'%3E%3Crect width='46' height='46' fill='%23f6f8fc'/%3E%3Cpath d='M0 0h46v46H0z' fill='none' stroke='%231f3f99' stroke-width='1.5'/%3E%3Cpath d='M23 6c4 6 4 11 0 17-4-6-4-11 0-17zm0 34c-4-6-4-11 0-17 4 6 4 11 0 17zM6 23c6-4 11-4 17 0-6 4-11 4-17 0zm34 0c-6 4-11 4-17 0 6-4 11-4 17 0z' fill='%231f3f99'/%3E%3Ccircle cx='23' cy='23' r='3.2' fill='%23f0b323'/%3E%3Cpath d='M0 0l7 0 0 7zM46 0l-7 0 0 7zM0 46l7 0 0-7zM46 46l-7 0 0-7z' fill='%231f3f99'/%3E%3C/svg%3E");
   background-size:46px 46px}
-.o3-hero{display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; padding-block:64px}
+.o3-hero{display:grid; grid-template:"head photo" "sub photo" "acts photo" "facts photo" / 1fr 1fr; column-gap:48px; padding-block:64px}
+.o3-hero .head{grid-area:head}
+.o3-hero .sub{grid-area:sub}
+.o3-hero .o3-acts{grid-area:acts}
+.o3-hero .o3-facts{grid-area:facts}
+.o3-hero .o3-frame{grid-area:photo; align-self:center}
 .o3-hero .eyebrow{font-weight:600; letter-spacing:.18em; text-transform:uppercase; font-size:13px; color:var(--cob)}
 .o3-hero h1{font-size:clamp(46px, 7.5vw, 92px); line-height:.98; margin-top:14px}
 .o3-hero h1 em{color:var(--cob)}
 .o3-hero .sub{font-size:20px; color:var(--mut); margin-top:22px; max-width:46ch}
 .o3-hero .sub i{color:var(--ink); font-family:"DM Serif Display", Georgia, serif; font-size:1.1em}
 .o3-acts{display:flex; flex-wrap:wrap; gap:8px; margin-top:26px}
-.o3-acts a{display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 14px; border:1.5px solid var(--cob); border-radius:4px; background:#fff; color:var(--cob); font-weight:600; text-decoration:none; white-space:nowrap}
-.o3-acts .call{background:var(--cob); color:#fff}
-.o3-acts a:hover{background:var(--ink); border-color:var(--ink); color:#fff}
-.o3-acts svg{width:16px; height:16px; fill:currentColor}
+.o3-acts a, .dock a{display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 14px; border:1.5px solid var(--cob); border-radius:4px; background:#fff; color:var(--cob); font-weight:600; text-decoration:none; white-space:nowrap}
+.o3-acts .call, .dock .call{background:var(--cob); color:#fff}
+.o3-acts a:hover, .dock a:hover{background:var(--ink); border-color:var(--ink); color:#fff}
+.o3-acts svg, .dock svg{flex:none; width:16px; height:16px; fill:currentColor}
+.dock{display:none}
+.o3-facts{list-style:none; padding:0; margin-top:18px; display:flex; flex-wrap:wrap; gap:6px 22px; font-size:17px; color:var(--mut)}
+.o3-facts li{display:flex; align-items:center; gap:7px}
+.o3-facts svg{flex:none; width:17px; height:17px; fill:var(--cob)}
+.o3-facts a{color:var(--cob); text-underline-offset:3px; text-decoration-thickness:1px}
 .o3-frame{padding:14px; border-radius:4px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%231f3f99'/%3E%3Ccircle cx='14' cy='14' r='6' fill='none' stroke='%23f6f8fc' stroke-width='2'/%3E%3Ccircle cx='14' cy='14' r='2' fill='%23f0b323'/%3E%3C/svg%3E"); background-size:28px 28px}
 .o3-frame .ph{aspect-ratio:1}
 .o3-story{padding-block:72px; display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center}
@@ -184,7 +194,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .o3-gal h2{font-size:clamp(36px, 5vw, 56px)}
 .o3-gal .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:28px}
 .o3-gal .ph{aspect-ratio:4/3; border:6px solid #fff; outline:1.5px solid var(--cob)}
-.o3-letter{padding-block:0 80px}
+.o3-letter{padding-block:0 80px; scroll-margin-top:80px}
 .o3-letter .inner{display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center; background:#fff; border:1.5px solid var(--cob); padding:40px; border-radius:4px}
 .o3-letter h2{font-size:clamp(34px, 5vw, 52px)}
 .o3-letter p{font-size:18px; color:var(--mut); margin-top:10px; max-width:44ch}
@@ -207,13 +217,26 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .brand{color:var(--sh-fg)}
 /* ---------- responsive ---------- */
 @media (max-width: 900px){
-  .o3-hero, .o3-story, .o3-menu .cols, .o3-letter .inner{grid-template-columns:1fr}
+  .o3-story, .o3-menu .cols, .o3-letter .inner{grid-template-columns:1fr}
+  .o3-hero{column-gap:32px; padding-block:48px}
   .o3-band .wrap, .o3-menu .extras{grid-template-columns:1fr}
   .o3-cater .plan{grid-template-columns:1fr; gap:20px}
   .o3-cater .plan{padding:28px 22px}
 }
+@media (max-width: 700px){
+  /* phones: headline, what to do and where, then the family, then the words that go with the photo */
+  .o3-hero{grid-template:"head" "acts" "facts" "photo" "sub" / 1fr; padding-block:30px 24px}
+  .o3-hero .o3-frame{margin-top:24px}
+  .o3-frame .ph{aspect-ratio:7/6; object-position:50% 100%}
+  .o3-acts{margin-top:22px}
+  .o3-facts{margin-top:14px; font-size:16px}
+  .navlink.wide{display:none}
+  .dock{position:fixed; inset:auto 0 0; z-index:40; display:flex; gap:8px; padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px)); background:var(--paper); border-top:1.5px solid var(--cob); visibility:hidden; transform:translateY(100%); transition:transform .22s, visibility .22s}
+  .dock.on{visibility:visible; transform:none}
+  .dock a{flex:1 1 auto; min-height:48px; padding:0 10px}
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce){ .dock{transition:none} }
 @media (max-width: 520px){
-  .o3-hero{padding-block:44px 56px; gap:36px}
   .o3-gal .grid{grid-template-columns:1fr 1fr}
   .recipe{padding-inline:18px}
   .recipe .rt-x{display:none}
@@ -300,6 +323,8 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   <div class="wrap">
     <a class="brand" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#f0b323"><ellipse cx="12" cy="5" rx="3" ry="4.5"/><ellipse cx="12" cy="19" rx="3" ry="4.5"/><ellipse cx="5" cy="12" rx="4.5" ry="3"/><ellipse cx="19" cy="12" rx="4.5" ry="3"/><ellipse cx="7" cy="7" rx="3" ry="4.5" transform="rotate(-45 7 7)"/><ellipse cx="17" cy="17" rx="3" ry="4.5" transform="rotate(-45 17 17)"/><ellipse cx="17" cy="7" rx="3" ry="4.5" transform="rotate(45 17 7)"/><ellipse cx="7" cy="17" rx="3" ry="4.5" transform="rotate(45 7 17)"/></g><circle cx="12" cy="12" r="3.2" fill="#1f3f99"/></svg>Vivero de Rosas</a>
     <div class="tools">
+      <a class="navlink wide" href="#menu"><span class="en">Menu</span><span class="es">Menú</span></a>
+      <a class="navlink wide" href="#find"><span class="en">Find the truck</span><span class="es">Encuentra la troca</span></a>
       <a class="navlink" href="#catering">Catering</a>
       <div class="seg" role="group" aria-label="Language / Idioma">
         <button type="button" data-lang="en" aria-pressed="true" aria-label="EN, English" lang="en">EN</button>
@@ -313,21 +338,25 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   <div class="tiles" aria-hidden="true"></div>
 
   <div class="wrap o3-hero">
-    <div>
-      <div class="eyebrow"><span class="en">Vivero de Rosas · Cypress, Texas</span><span class="es">Vivero de Rosas · Cypress, Texas</span></div>
+    <div class="head">
+      <div class="eyebrow"><span class="en">Taco truck · Cypress, Texas</span><span class="es">Taquería · Cypress, Texas</span></div>
       <h1 class="disp"><span class="en"><span lang="es">Hecho a mano,</span> <em>every day.</em></span><span class="es">Hecho a mano, <em>todos los días.</em></span></h1>
-      <p class="sub"><span class="en">We're a family-owned taco truck on Cypress North Houston Road. Our tortillas are pressed by hand, our birria simmers all morning, and the best part of the meal is still the <i lang="es">sobremesa</i>, the time you stay at the table talking after the plates are empty.</span><span class="es">Somos una taquería familiar sobre ruedas en Cypress North Houston Road. Las tortillas se hacen a mano, la birria se cuece toda la mañana, y lo mejor de la comida sigue siendo la <i>sobremesa</i>, ese rato que te quedas platicando cuando ya no queda nada en el plato.</span></p>
-      <div class="o3-acts">
-        <a href="#menu"><span class="en">Menu</span><span class="es">Menú</span></a>
-        <a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener"><span class="en">Directions</span><span class="es">Cómo llegar</span></a>
-        <a class="call" data-phone-cta hidden href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg><span class="sr"><span class="en">Call</span><span class="es">Llama al</span></span> <span data-phone-text></span></a>
-      </div>
     </div>
+    <div class="o3-acts">
+      <a href="#menu"><span class="en">Menu</span><span class="es">Menú</span></a>
+      <a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener"><span class="en">Directions</span><span class="es">Cómo llegar</span></a>
+      <a class="call" data-phone-cta hidden href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg><span class="sr"><span class="en">Call</span><span class="es">Llama al</span></span> <span data-phone-text></span></a>
+    </div>
+    <ul class="o3-facts">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg><span class="sr"><span class="en">Address:</span><span class="es">Dirección:</span></span><a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener">13925 Cypress North Houston Rd</a></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm1-13h-2v6l4.8 2.9 1-1.7-3.8-2.2V7z"/></svg><span class="sr"><span class="en">Hours:</span><span class="es">Horario:</span></span><span class="en" data-hours-en></span><span class="es" data-hours-es></span></li>
+    </ul>
     <!-- Photos: phones and computers get the small .webp copies; the .jpg is the original and the fallback. If you replace a .jpg, remake its .webp copies too (hero 1:1, gallery 4:3, cut from the center). -->
     <div class="o3-frame"><picture>
-      <source type="image/webp" sizes="(max-width: 900px) calc(100vw - 60px), (max-width: 1120px) calc(50vw - 68px), 492px" srcset="img/family-660.webp 660w, img/family-878.webp 878w">
+      <source type="image/webp" sizes="(max-width: 700px) calc(100vw - 60px), (max-width: 1120px) calc(50vw - 60px), 492px" srcset="img/family-660.webp 660w, img/family-878.webp 878w">
       <img class="ph" src="img/family.jpg" width="878" height="878" fetchpriority="high" alt="The Vivero de Rosas family, five people smiling together at a patio table at night" data-alt-es="La familia Vivero de Rosas, cinco personas sonriendo juntas en la mesa de un patio, de noche">
     </picture></div>
+    <p class="sub"><span class="en">We're a family-owned taco truck on Cypress North Houston Road. Our tortillas are pressed by hand, our birria simmers all morning, and the best part of the meal is still the <i lang="es">sobremesa</i>, the time you stay at the table talking after the plates are empty.</span><span class="es">Somos una taquería familiar sobre ruedas en Cypress North Houston Road. Las tortillas se hacen a mano, la birria se cuece toda la mañana, y lo mejor de la comida sigue siendo la <i>sobremesa</i>, ese rato que te quedas platicando cuando ya no queda nada en el plato.</span></p>
   </div>
 
   <section class="wrap o3-story">
@@ -412,7 +441,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
     </div>
   </section>
 
-  <section class="wrap o3-letter">
+  <section class="wrap o3-letter" id="find">
     <div class="inner">
       <div>
         <h2 class="disp"><span class="en">Pull up a chair.</span><span class="es">Toma asiento.</span></h2>
@@ -429,6 +458,12 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   </section>
   <div class="tiles" aria-hidden="true"></div>
   <div class="o3-foot"><div class="wrap"><span class="en">Vivero de Rosas · Family-owned · There's always a plate for you.</span><span class="es">Vivero de Rosas · Negocio familiar · Siempre hay un plato para ti.</span></div></div>
+
+  <!-- phones: call and directions stay in reach while reading the menu -->
+  <div class="dock" inert>
+    <a class="call" data-phone-cta hidden href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg><span class="en">Call to order</span><span class="es">Llama para ordenar</span></a>
+    <a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg><span class="en">Directions</span><span class="es">Cómo llegar</span></a>
+  </div>
 </main>
 
 <script>
@@ -545,13 +580,15 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
       const j1 = JSON.parse(ld1.textContent); const r1 = (j1['@graph'] || []).find(n => n['@type'] === 'Restaurant');
       if (r1){ const same = [ig, fb, tt].filter(Boolean); if (same.length) r1.sameAs = same; else delete r1.sameAs; ld1.textContent = JSON.stringify(j1, null, 2); }
     }catch(e){}
-    document.querySelectorAll('[data-phone-cta]').forEach(el => { el.hidden = !digits; el.href = tel; el.querySelector('[data-phone-text]').textContent = nice; });
+    document.querySelectorAll('[data-phone-cta]').forEach(el => { el.hidden = !digits; el.href = tel });
+    document.querySelectorAll('[data-phone-text]').forEach(el => { el.textContent = nice });
     document.querySelectorAll('[data-phone-row]').forEach(el => { el.hidden = !digits; const a = el.querySelector('[data-phone-link]'); a.textContent = nice; a.href = tel; el.querySelector('.copy').dataset.copy = digits; });
-    /* hours typed in only one language show in both */
-    const hEn = INFO.hours_en || INFO.hours_es || (digits ? "Call for today's hours." : 'Hours vary. Ask at the window.');
-    const hEs = INFO.hours_es || INFO.hours_en || (digits ? 'Llama para el horario de hoy.' : 'El horario varía. Pregunta en la ventanilla.');
-    document.querySelectorAll('[data-hours-en]').forEach(el => el.textContent = hEn);
-    document.querySelectorAll('[data-hours-es]').forEach(el => el.textContent = hEs);
+    /* hours typed in only one language show in both; until there are any, the line is a link to call */
+    const ask = t => '<a href="' + tel + '">' + t + '</a>';
+    const hEn = esc(INFO.hours_en || INFO.hours_es) || (digits ? ask("Call for today's hours") : 'Hours vary. Ask at the window.');
+    const hEs = esc(INFO.hours_es || INFO.hours_en) || (digits ? ask('Llama para el horario de hoy') : 'El horario varía. Pregunta en la ventanilla.');
+    document.querySelectorAll('[data-hours-en]').forEach(el => el.innerHTML = hEn);
+    document.querySelectorAll('[data-hours-es]').forEach(el => el.innerHTML = hEs);
     try{
       const ld0 = document.querySelector('script[type="application/ld+json"]');
       const j0 = JSON.parse(ld0.textContent); const r0 = (j0['@graph'] || []).find(n => n['@type'] === 'Restaurant');
@@ -593,6 +630,17 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
   }
   setLang(root.dataset.lang);
   document.querySelectorAll('button[data-lang]').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); store.set('vr-lang', b.dataset.lang); }));
+
+  /* ---------- phones: the bottom bar shows between the buttons at the top and the contact section ---------- */
+  const dock = document.querySelector('.dock');
+  if ('IntersectionObserver' in window){
+    let past = false, there = false;
+    const io = new IntersectionObserver(list => {
+      list.forEach(e => { if (e.target.id === 'find') there = e.isIntersecting; else past = !e.isIntersecting && e.boundingClientRect.top < 100 });
+      dock.classList.toggle('on', past && !there); dock.inert = !(past && !there);
+    });
+    [document.querySelector('.o3-acts'), document.getElementById('find')].forEach(el => io.observe(el));
+  }
 
   /* ---------- copy phone ---------- */
   async function copyText(v){
