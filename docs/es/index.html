@@ -180,6 +180,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .o3-menu .carnes{margin-top:16px}
 .o3-menu .chips{justify-content:center; color:var(--cob)}
 .o3-menu .chips li{background:var(--paper)}
+.o3-menu .chips .en{font-weight:400}
 .o3-menu .cols{display:grid; grid-template-columns:1fr 1fr; gap:0 48px; align-items:start; margin-top:28px}
 .o3-menu .mi{border-bottom:1px dotted #b9c6e6}
 .o3-menu .mi-n{font-family:"DM Serif Display", Georgia, serif; font-weight:400; font-size:21px; line-height:1.2; text-wrap:balance}
@@ -313,7 +314,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   .o3-menu .ex .blist{display:flex; flex-wrap:wrap; gap:0 16px}
   .o3-menu .sub{font-size:14px; max-width:none; margin-top:0} .o3-menu h2 + .sub{display:none}
   .o3-menu .carnes{margin-top:5px}
-  .o3-menu .chips{gap:4px} .o3-menu .chips li{padding:1px 9px; font-size:13px; background:none}
+  .o3-menu .chips{gap:3px} .o3-menu .chips li{padding:1px 6px; font-size:12px; background:none}
   .o3-menu .cols{grid-template-columns:1fr 1fr; gap:0 30px; margin-top:6px}
   .o3-menu .mi, .o3-menu .mi.pic{grid-template-columns:1fr auto; gap:0 12px; padding:3px 0; break-inside:avoid}
   .o3-menu .mi-n, .o3-menu .mi-p{font-size:17px}
@@ -782,6 +783,9 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", revie
     'platillo de flauta':'flautas', 'flauta plate':'flautas', 'flauta':'flautas'};
   const dish = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').replace(/s\b/g, '').trim();
   const photo = m => PHOTOS[dish(m.es)] || PHOTOS[dish(m.en)] || '';
+  /* What each carne is, shown on the English page. One that is not in this list shows by its name alone. */
+  const MEATS = {pastor:'pork', pollo:'chicken', birria:'beef', tripa:'tripe', suadero:'beef', camaron:'shrimp', chicharron:'pork skin'};
+  const meat = c => !BASE && MEATS[dish(c)] ? ' <span class="en">' + MEATS[dish(c)] + '</span>' : '';
   const plate = f => f ? '<img class="plate" src="' + BASE + 'img/dishes/' + f + '.webp" width="216" height="216" alt="" loading="lazy" decoding="async">' : '<span class="plate"></span>';
   function menuHTML(items, pics){
     return '<ul class="menu">' + items.map(m =>
@@ -804,7 +808,7 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", revie
     });
     document.querySelectorAll('[data-combos]').forEach(el => { el.innerHTML = menuHTML(COMBOS); el.closest('.ex').hidden = !COMBOS.length });
     document.querySelectorAll('[data-carnes]').forEach(el => {
-      el.innerHTML = '<ul class="chips" aria-label="Carnes">' + CARNES.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul>';
+      el.innerHTML = '<ul class="chips" aria-label="Carnes">' + CARNES.map(c => '<li>' + esc(c) + meat(c) + '</li>').join('') + '</ul>';
     });
     document.querySelectorAll('[data-carnes-count]').forEach(el => { el.textContent = CARNES.length });
     document.querySelectorAll('[data-breakfast]').forEach(el => {
