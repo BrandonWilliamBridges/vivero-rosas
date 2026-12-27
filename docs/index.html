@@ -60,15 +60,8 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .seg button[aria-pressed="true"]{background:var(--sh-fg); color:var(--sh-bg)}
 
 
-/* ---------- photo slots (shared) ---------- */
-.ph{position:relative; overflow:hidden; background-size:cover; background-position:center; max-width:100%;
-  background-color:var(--ph-bg, #ccc); display:grid; place-items:center}
-.ph::before{content:""; position:absolute; inset:0; background:repeating-linear-gradient(135deg, transparent 0 14px, var(--ph-line, rgba(0,0,0,.06)) 14px 15px)}
-.ph .ph-l{position:relative; font:600 12px/1.3 var(--sh-font); letter-spacing:.1em; text-transform:uppercase; color:var(--ph-fg, rgba(0,0,0,.5)); text-align:center; padding:8px; max-width:100%}
-.ph .ph-l svg{display:block; margin:0 auto 6px; width:26px; height:26px}
-.ph .ph-l small{display:block; text-transform:none; letter-spacing:0; font-weight:500; opacity:.8; margin-top:2px}
-.ph.has-img::before, .ph.has-img .ph-l{display:none}
-.ph.has-img{filter:saturate(1.08) contrast(1.04)}
+/* ---------- photos ---------- */
+.ph{display:block; width:100%; height:auto; object-fit:cover; background:#dbe3f4; filter:saturate(1.08) contrast(1.04)}
 
 
 /* ---------- shared menu markup (rendered by script, styled per design) ---------- */
@@ -97,7 +90,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 
 /* ================= OPTION 3 · SOBREMESA ================= */
 .o3{--ink:#122150; --paper:#f6f8fc; --cob:#1f3f99; --yolk:#f0b323; --mut:#4c5a7d; --card:#fffdf8;
-  background:var(--paper); color:var(--ink); font-family:"Source Sans 3", system-ui, sans-serif; --ph-bg:#dbe3f4; --ph-fg:#1f3f99; --ph-line:rgba(31,63,153,.1)}
+  background:var(--paper); color:var(--ink); font-family:"Source Sans 3", system-ui, sans-serif}
 .o3 .disp{font-family:"DM Serif Display", Georgia, serif; font-weight:400}
 .tiles{height:46px; background-color:var(--paper);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46'%3E%3Crect width='46' height='46' fill='%23f6f8fc'/%3E%3Cpath d='M0 0h46v46H0z' fill='none' stroke='%231f3f99' stroke-width='1.5'/%3E%3Cpath d='M23 6c4 6 4 11 0 17-4-6-4-11 0-17zm0 34c-4-6-4-11 0-17 4 6 4 11 0 17zM6 23c6-4 11-4 17 0-6 4-11 4-17 0zm34 0c-6 4-11 4-17 0 6-4 11-4 17 0z' fill='%231f3f99'/%3E%3Ccircle cx='23' cy='23' r='3.2' fill='%23f0b323'/%3E%3Cpath d='M0 0l7 0 0 7zM46 0l-7 0 0 7zM0 46l7 0 0-7zM46 46l-7 0 0-7z' fill='%231f3f99'/%3E%3C/svg%3E");
@@ -109,7 +102,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .o3-hero .sub{font-size:20px; color:var(--mut); margin-top:22px; max-width:46ch}
 .o3-hero .sub i{color:var(--ink); font-family:"DM Serif Display", Georgia, serif; font-size:1.1em}
 .o3-frame{padding:14px; border-radius:4px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%231f3f99'/%3E%3Ccircle cx='14' cy='14' r='6' fill='none' stroke='%23f6f8fc' stroke-width='2'/%3E%3Ccircle cx='14' cy='14' r='2' fill='%23f0b323'/%3E%3C/svg%3E"); background-size:28px 28px}
-.o3-frame .ph{aspect-ratio:1; width:100%}
+.o3-frame .ph{aspect-ratio:1}
 .o3-story{padding-block:72px; display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:start}
 .o3-story h2{font-size:clamp(36px, 5vw, 56px); line-height:1}
 .o3-story .body{display:grid; gap:16px; font-size:18px; margin-top:18px; max-width:52ch}
@@ -282,7 +275,11 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
       <h1 class="disp"><span class="en">Hecho a mano, <em>every day.</em></span><span class="es">Hecho a mano, <em>todos los días.</em></span></h1>
       <p class="sub"><span class="en">We're a family-owned taco truck on Cypress North Houston Road. Our tortillas are pressed by hand, our birria simmers all morning, and the best part of the meal is still the <i>sobremesa</i>, the time you stay at the table talking after the plates are empty.</span><span class="es">Somos una taquería familiar sobre ruedas en Cypress North Houston Road. Las tortillas se hacen a mano, la birria se cuece toda la mañana, y lo mejor de la comida sigue siendo la <i>sobremesa</i>, ese rato que te quedas platicando cuando ya no queda nada en el plato.</span></p>
     </div>
-    <div class="o3-frame"><div class="ph" data-slot="7"></div></div>
+    <!-- Photos: phones and computers get the small .webp copies; the .jpg is the original and the fallback. If you replace a .jpg, remake its .webp copies too (hero 1:1, gallery 4:3, cut from the center). -->
+    <div class="o3-frame"><picture>
+      <source type="image/webp" sizes="(max-width: 900px) calc(100vw - 60px), (max-width: 1120px) calc(50vw - 68px), 492px" srcset="img/family-660.webp 660w, img/family-878.webp 878w">
+      <img class="ph" src="img/family.jpg" width="878" height="878" fetchpriority="high" alt="The Vivero de Rosas family, five people smiling together at a patio table at night" data-alt-es="La familia Vivero de Rosas, cinco personas sonriendo juntas en la mesa de un patio, de noche">
+    </picture></div>
   </div>
 
   <section class="wrap o3-story">
@@ -346,10 +343,22 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   <section class="wrap o3-gal">
     <h2 class="disp"><span class="en">Around the truck</span><span class="es">Alrededor de la troca</span></h2>
     <div class="grid">
-      <div class="ph" data-slot="1"></div>
-      <div class="ph" data-slot="2"></div>
-      <div class="ph" data-slot="3"></div>
-      <div class="ph" data-slot="4"></div>
+      <picture>
+        <source type="image/webp" sizes="(max-width: 1120px) calc(50vw - 35px), 525px" srcset="img/truck-480.webp 480w, img/truck-1050.webp 1050w">
+        <img class="ph" src="img/truck.jpg" width="1050" height="788" loading="lazy" decoding="async" alt="The black Vivero de Rosas taco truck with a yellow daisy and a pink daisy on its side" data-alt-es="La troca negra de Vivero de Rosas, con una flor amarilla y una flor rosa a un lado">
+      </picture>
+      <picture>
+        <source type="image/webp" sizes="(max-width: 1120px) calc(50vw - 35px), 525px" srcset="img/window-480.webp 480w, img/window-1050.webp 1050w">
+        <img class="ph" src="img/window.jpg" width="1050" height="788" loading="lazy" decoding="async" alt="A smiling woman in an apron at the truck window, above a neon OPEN sign" data-alt-es="Una mujer sonriente con mandil en la ventanilla de la troca, arriba de un letrero OPEN de neón">
+      </picture>
+      <picture>
+        <source type="image/webp" sizes="(max-width: 1120px) calc(50vw - 35px), 525px" srcset="img/menu-480.webp 480w, img/menu-1050.webp 1050w">
+        <img class="ph" src="img/menu.jpg" width="1050" height="788" loading="lazy" decoding="async" alt="The printed menu, with photos of the tacos, tortas, burritos, sopes and plates" data-alt-es="El menú impreso, con fotos de los tacos, tortas, burritos, sopes y platillos">
+      </picture>
+      <picture>
+        <source type="image/webp" sizes="(max-width: 1120px) calc(50vw - 35px), 525px" srcset="img/taquizas-480.webp 480w, img/taquizas-1050.webp 1050w">
+        <img class="ph" src="img/taquizas.jpg" width="1050" height="788" loading="lazy" decoding="async" alt="The catering flyer: taquizas y cazuelas for any type of event" data-alt-es="El volante de catering: taquizas y cazuelas para cualquier tipo de evento">
+      </picture>
     </div>
   </section>
 
@@ -373,8 +382,6 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 </main>
 
 <script>
-const PHOTOS = ['img/truck.jpg','img/window.jpg','img/menu.jpg','img/taquizas.jpg','img/daisy-menu.jpg','img/daisy-carnes.jpg','img/family.jpg'];
-
 /* Fallback menu data. The live site loads menu.json (edited from /admin/) and overrides these. */
 let MENU = [
   {en:"Street taco", es:"Street taco", xen:"Corn tortilla, your choice of carne", xes:"Tortilla de maíz, con la carne que elijas", p:"$2.50", u:true},
@@ -508,6 +515,7 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
   function setLang(l){
     root.dataset.lang = l; root.lang = l;
     document.querySelectorAll('button[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+    document.querySelectorAll('img[data-alt-es]').forEach(i => { i.dataset.altEn = i.dataset.altEn || i.alt; i.alt = l === 'es' ? i.dataset.altEs : i.dataset.altEn; });
   }
   const saved = store.get('vr-lang');
   setLang(saved || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en'));
@@ -519,15 +527,6 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
     const done = () => { b.dataset.done = '1'; b.innerHTML = bi('Copied','Copiado'); setTimeout(() => { b.dataset.done = ''; b.innerHTML = bi('Copy','Copiar') }, 1600) };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done).catch(done); else done();
   }));
-
-  /* ---------- photos ---------- */
-  const SLOT = {1:"the truck", 2:"at the window", 3:"the menu", 4:"taquizas y cazuelas flyer", 5:"yellow daisy menu painted on the truck", 6:"pink daisy carnes painted on the truck", 7:"the family"};
-  document.querySelectorAll('.ph[data-slot]').forEach(s => {
-    const n = +s.dataset.slot, src = PHOTOS[n - 1];
-    s.setAttribute('role', 'img');
-    s.setAttribute('aria-label', 'Vivero de Rosas, Cypress TX: ' + SLOT[n]);
-    if (src){ s.style.backgroundImage = 'url("' + src + '")'; s.classList.add('has-img'); }
-  });
 })();
 </script>
 </body>
