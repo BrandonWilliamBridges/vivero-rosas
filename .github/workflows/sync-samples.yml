@@ -59,3 +59,11 @@ jobs:
             --message "Sync vivero-de-rosas from ${{ github.repository }}@${GITHUB_SHA::7}
 
           Source commit: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}"
+
+      # Last on purpose: the copy is already made, so this only raises an alert. The live site has the same gap.
+      - name: Check that the Spanish page matches the English one
+        run: |
+          python3 src/tools/make-es.py --check || {
+            echo "::error::docs/es/index.html is out of date. Run python3 tools/make-es.py, then commit and push."
+            exit 1
+          }
