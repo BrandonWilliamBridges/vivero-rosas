@@ -775,7 +775,9 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", revie
         renderMenus();
       }
       renderInfo();
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHours() }); /* a page left open says the right thing when it comes back */
+      /* a page left open keeps saying the right thing: when it comes back, and every minute while it is on the screen */
+      const again = () => { if (!document.hidden) renderHours() };
+      document.addEventListener('visibilitychange', again); setInterval(again, 60000);
     }).catch(() => { if (tries) setTimeout(load, 3000, tries - 1); else renderInfo(); });
   })(4);
 
