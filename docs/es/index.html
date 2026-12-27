@@ -973,7 +973,10 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", revie
   document.querySelectorAll('.seg a').forEach(a => a.addEventListener('click', e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return; /* a new tab or window */
     const l = a.dataset.lang; store.set('vr-lang', l);
-    if (BASE && l === 'en') return; /* es/ holds only the Spanish: follow the link */
+    if (BASE && l === 'en'){ /* es/ holds only the Spanish: follow the link, to the part of the page being read */
+      const here = [...document.querySelectorAll('section[id]')].filter(s => s.getBoundingClientRect().top < innerHeight * .6).pop();
+      a.hash = here ? here.id : ''; return;
+    }
     e.preventDefault(); setLang(l);
   }));
 
