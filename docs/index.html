@@ -136,20 +136,19 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .o3-acts svg{width:16px; height:16px; fill:currentColor}
 .o3-frame{padding:14px; border-radius:4px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%231f3f99'/%3E%3Ccircle cx='14' cy='14' r='6' fill='none' stroke='%23f6f8fc' stroke-width='2'/%3E%3Ccircle cx='14' cy='14' r='2' fill='%23f0b323'/%3E%3C/svg%3E"); background-size:28px 28px}
 .o3-frame .ph{aspect-ratio:1}
-.o3-story{padding-block:72px; display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:start}
+.o3-story{padding-block:72px; display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center}
 .o3-story h2{font-size:clamp(36px, 5vw, 56px); line-height:1}
 .o3-story .body{display:grid; gap:16px; font-size:18px; margin-top:18px; max-width:52ch}
 .o3-story .def{border-left:3px solid var(--yolk); padding-left:16px; color:var(--mut); font-size:16px}
 .o3-story .def b{color:var(--ink); font-family:"DM Serif Display", Georgia, serif; font-weight:400; font-size:22px}
-.recipe{background:var(--card); border-radius:6px; box-shadow:0 1px 0 #e3dccb, 0 14px 30px rgba(18,33,80,.12); padding:26px 28px 30px; transform:rotate(-1.2deg);
-  background-image:linear-gradient(transparent 0 46px, #e57373 46px 47px, transparent 47px), repeating-linear-gradient(transparent 0 31px, #c9d6ee 31px 32px);
-  background-position:0 0, 0 47px; background-size:100% 100%, 100% 32px; background-repeat:no-repeat, repeat-y}
-.recipe .rt{font-family:"Caveat", cursive; font-size:32px; font-weight:700; line-height:1.3; color:var(--cob); height:47px}
-.recipe .meta{display:flex; gap:20px; flex-wrap:wrap; font-family:"Caveat", cursive; font-size:21px; color:var(--mut); line-height:32px}
-.recipe ul{list-style:none; margin:0; padding:0; font-family:"Caveat", cursive; font-size:23px; line-height:32px; color:var(--ink)}
+.recipe{--top:20px; background:var(--card); border-radius:6px; box-shadow:0 1px 0 #e3dccb, 0 14px 30px rgba(18,33,80,.12); padding:var(--top) 28px 26px; transform:rotate(-1.2deg); font-family:"Caveat", cursive; font-size:23px; line-height:32px;
+  background-image:linear-gradient(#e57373, #e57373), repeating-linear-gradient(transparent 0 31px, #c9d6ee 31px 32px);
+  background-size:100% 1px, 100% 100%; background-position:0 calc(var(--top) + 47px), 0 calc(var(--top) + 48px); background-repeat:no-repeat}
+.recipe .rt{font-size:32px; font-weight:700; line-height:44px; height:48px; color:var(--cob); white-space:nowrap}
+.recipe .meta{display:flex; gap:0 20px; flex-wrap:wrap; font-size:21px; color:var(--mut)}
+.recipe ul{list-style:none; margin:0; padding:0}
 .recipe ul li{display:flex; gap:10px}
-.recipe ul .q{min-width:5.4em; color:var(--cob); font-weight:700}
-.recipe .how{font-family:"Caveat", cursive; font-size:23px; line-height:32px; color:var(--ink)}
+.recipe ul .q{flex:none; width:4.2em; color:var(--cob); font-weight:700}
 .recipe .how b{color:var(--cob)}
 .o3-menu{background:#fff; border-block:1.5px solid var(--cob); scroll-margin-top:56px}
 .o3-menu .wrap{padding-block:64px}
@@ -216,10 +215,9 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 @media (max-width: 520px){
   .o3-hero{padding-block:44px 56px; gap:36px}
   .o3-gal .grid{grid-template-columns:1fr 1fr}
-  .recipe{padding:22px 18px 26px}
-  .recipe .rt{font-size:28px; white-space:nowrap}
+  .recipe{padding-inline:18px}
   .recipe .rt-x{display:none}
-  .recipe .meta{gap:8px 16px}
+  .recipe ul .q{width:3.4em}
 }
 @media (max-width: 374px){ /* small phones: keep the top bar and the menu/directions/call row on one line each */
   .o3-acts a{padding:0 11px}
@@ -304,8 +302,8 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
     <div class="tools">
       <a class="navlink" href="#catering">Catering</a>
       <div class="seg" role="group" aria-label="Language / Idioma">
-        <button type="button" data-lang="en" aria-pressed="true" aria-label="English" lang="en">EN</button>
-        <button type="button" data-lang="es" aria-pressed="false" aria-label="Español" lang="es">ES</button>
+        <button type="button" data-lang="en" aria-pressed="true" aria-label="EN, English" lang="en">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false" aria-label="ES, Español" lang="es">ES</button>
       </div>
     </div>
   </div>
@@ -335,9 +333,9 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   <section class="wrap o3-story">
     <div>
       <h2 class="disp"><span class="en">Our table</span><span class="es">Nuestra mesa</span></h2>
-        <ul class="three" data-three></ul>
       <div class="body">
         <p><span class="en">Every family has a dish it's known for. Ours is birria: beef cooked low and slow with dried chiles until it falls apart, served three ways. In crispy quesabirria tacos with consomé. Pressed into a pizza birria cut into slices. And ladled over noodles as ramen birria.</span><span class="es">Toda familia tiene un platillo por el que la conocen. El nuestro es la birria: res cocida a fuego lento con chiles secos hasta que se deshace, servida de tres formas. En tacos de quesabirria con consomé. Prensada en una pizza birria en rebanadas. Y sobre fideos como ramen birria.</span></p>
+        <ul class="three" data-three></ul>
         <p><span class="en">The name Vivero de Rosas means "rose nursery." A nursery is where things are raised carefully by hand. So is a kitchen.</span><span class="es">Vivero de Rosas: un vivero es donde las plantas se crían con cuidado y a mano. Una cocina también.</span></p>
         <p class="def"><b lang="es">so·bre·me·sa</b><br><span class="en">The time spent at the table after a meal, talking, laughing, and having one more agua fresca.</span><span class="es">El tiempo que se pasa en la mesa después de comer, platicando, riendo y pidiendo otra agua fresca.</span></p>
       </div>
