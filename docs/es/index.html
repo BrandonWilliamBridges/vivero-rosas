@@ -224,6 +224,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .o3-letter dd a{color:var(--cob)}
 .o3-letter .week{margin-top:6px; font-size:16px; color:var(--mut)}
 [data-week] span{display:block}
+.paper{display:none}
 .o3-foot{padding-block:22px; font-size:14px; color:var(--mut)}
 .socials{display:flex; flex-wrap:wrap; gap:8px 14px}
 .socials a{display:inline-flex; align-items:center; gap:6px; color:var(--cob); text-decoration:none; font-weight:600}
@@ -274,6 +275,46 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   .seg a{padding-inline:9px}
 }
 @media (max-width: 350px){ .brand svg{display:none} }
+
+/* ---------- on paper: a one-page menu with today's prices, to leave at a workplace. It prints in the language on the screen. ---------- */
+@media print{
+  @page{margin:.45in}
+  :root{--sh-bg:#fff; --sh-fg:#122150}
+  body, .o3, .bar{background:#fff}
+  body::before, .tools, .tiles, .dock, .o3-frame, .o3-hero .sub, .o3-hero .o3-acts a:not(.call), .o3-story, .o3-menu h2, .o3-menu .plate, .o3-band a[href="#catering"], .o3-cater, .o3-gal, .o3-letter, .o3-foot{display:none}
+  .wrap{max-width:none; padding-inline:0}
+  .o3 a{color:inherit; text-decoration:none}
+  .bar{position:static; border:0}
+  .bar .wrap{justify-content:center; padding-block:0}
+  .brand{font-size:32px; letter-spacing:0} .brand svg{display:block; width:32px; height:32px}
+  .o3 .o3-hero{display:block; padding-block:0; text-align:center}
+  .o3-hero h1{font-size:20px; margin-top:0}
+  .o3-hero .o3-acts, .o3-hero .o3-facts{justify-content:center; margin-top:4px}
+  .o3-hero .o3-acts .call{min-height:0; padding:0; border:0; background:none; color:var(--cob); font-size:30px; font-weight:700; line-height:1.2}
+  .o3-hero .o3-acts svg{width:24px; height:24px}
+  .o3-facts{font-size:16px; color:var(--ink)}
+  .o3-facts::after{content:"viveroderosas.com"; font-weight:700; color:var(--cob)}
+  :root[data-lang="es"] .o3-facts::after{content:"viveroderosas.com/es"}
+  .o3-menu{border:0; padding:0}
+  .o3-menu .wrap{display:flex; flex-direction:column; padding-block:14px 0}
+  .o3-menu .extras{order:-1; grid-template-columns:repeat(3,1fr); gap:10px; margin:0 0 12px}
+  .o3-menu .ex{padding:8px 12px; background:none}
+  .o3-menu .ex h3{font-size:19px} .o3-menu .ex .mi-n{font-size:15.5px}
+  .o3-menu .ex p, .o3-menu .blist{font-size:14px; line-height:1.35; margin-top:4px; gap:2px}
+  .o3-menu .sub{font-size:14px; max-width:none; margin-top:0}
+  .o3-menu .carnes{margin-top:5px}
+  .o3-menu .chips{gap:4px} .o3-menu .chips li{padding:1px 9px; font-size:13px; background:none}
+  .o3-menu .cols{grid-template-columns:1fr 1fr; gap:0 30px; margin-top:6px}
+  .o3-menu .mi, .o3-menu .mi.pic{grid-template-columns:1fr auto; gap:0 12px; padding:4px 0; break-inside:avoid}
+  .o3-menu .mi-n, .o3-menu .mi-p{font-size:17px}
+  .o3-menu .mi .mi-x{grid-column:1/-1; font-size:13px; line-height:1.3; opacity:1}
+  .o3-band{background:none; color:var(--ink)}
+  .o3-band .wrap{grid-template-columns:repeat(3,1fr); gap:18px; padding-block:12px 0}
+  .o3-band h3{font-size:19px; color:var(--cob)}
+  .o3-band p{font-size:14px; line-height:1.35; margin-top:2px; color:inherit}
+  .timed .o3-facts li:last-child, .timed .o3-band [data-hours-en], .timed .o3-band [data-hours-es]{display:none} /* "open now" means nothing on paper: the week's hours go there instead */
+  .paper{display:block}
+}
 </style>
 
 <script type="application/ld+json">
@@ -612,7 +653,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
     <div class="wrap">
       <div><h3><span class="es">Entrega a domicilio</span></h3><p><span class="es">Gratis en pedidos de más de $40, como el almuerzo de la oficina o del equipo de trabajo. <span data-phone-sentence-es></span></span></p></div>
       <div><h3><span class="es">Taquizas y cazuelas</span></h3><p><span class="es">Barras de tacos y cazuelas de guisado para cualquier evento. Nosotros montamos y cocinamos; tus invitados comen. <a href="#catering">Ver taquizas</a></span></p></div>
-      <div><h3><span class="es">En la ventanilla</span></h3><p><span class="es">Efectivo y todas las tarjetas. <span data-hours-es></span></span></p></div>
+      <div><h3><span class="es">En la ventanilla</span></h3><p><span class="es">Efectivo y todas las tarjetas. <span data-hours-es></span></span></p><p class="paper" data-week hidden></p></div>
     </div>
   </section>
 
@@ -870,7 +911,7 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", revie
     const digits = String(INFO.phone || '').replace(/\D/g, ''), put = (q, h) => document.querySelectorAll(q).forEach(el => { if (el.innerHTML !== h) el.innerHTML = h }); /* leave it alone when nothing changed: someone may be on the link */
     const ask = t => '<a href="tel:+1' + digits + '">' + t + '</a>';
     const own = {en: esc(INFO.hours_en || INFO.hours_es), es: esc(INFO.hours_es || INFO.hours_en)}; /* hours in the owner's words; typed in one language, they show in both */
-    const now = openLine();
+    const now = openLine(); root.classList.toggle('timed', !!now);
     /* until there are any hours, the line is a link to call */
     put('[data-hours-en]', now ? now.en : own.en || (digits ? ask("Call for today's hours") : 'Hours vary. Ask at the window.'));
     put('[data-hours-es]', now ? now.es : own.es || (digits ? ask('Llama para el horario de hoy') : 'El horario varía. Pregunta en la ventanilla.'));
