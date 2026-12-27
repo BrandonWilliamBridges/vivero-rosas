@@ -185,7 +185,11 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .o3-menu .mi{border-bottom:1px dotted #b9c6e6}
 .o3-menu .mi-n{font-family:"DM Serif Display", Georgia, serif; font-weight:400; font-size:21px; line-height:1.2; text-wrap:balance}
 .o3-menu .mi-p{color:var(--cob); font-size:19px; line-height:1.3}
-.o3-menu .extras{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:40px}
+.o3-menu .extras{display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:40px}
+.o3-menu .lunch{margin-block:24px 32px}
+.o3-menu .lunch .menu{grid-template-columns:1fr 1fr; gap:0 48px}
+.o3-menu .lunch .mi{border:0; padding-bottom:0}
+.o3-menu .lunch a{color:var(--cob)}
 .o3-menu .ex{border:1.5px solid var(--cob); padding:20px; border-radius:4px; background:var(--paper)}
 .o3-menu .ex h3{font-family:"DM Serif Display", Georgia, serif; font-weight:400; font-size:24px; color:var(--cob)}
 .o3-menu .ex .mi:last-child{border-bottom:0; padding-bottom:0}
@@ -243,6 +247,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   .o3-story, .o3-menu .cols, .o3-letter .inner{grid-template-columns:1fr}
   .o3-hero{column-gap:32px; padding-block:48px}
   .o3-band .wrap, .o3-menu .extras{grid-template-columns:1fr}
+  .o3-menu .lunch .menu{grid-template-columns:1fr}
   .o3-cater .plan{grid-template-columns:1fr 1fr; gap:24px; padding:28px 22px}
 }
 @media (max-width: 700px){
@@ -297,24 +302,29 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   .o3-facts::after{content:"viveroderosas.com"; font-weight:700; color:var(--cob)}
   :root[data-lang="es"] .o3-facts::after{content:"viveroderosas.com/es"}
   .o3-menu{border:0; padding:0}
-  .o3-menu .wrap{display:flex; flex-direction:column; padding-block:14px 0}
-  .o3-menu .extras{order:-1; grid-template-columns:repeat(3,1fr); gap:10px; margin:0 0 12px}
+  .o3-menu .wrap{display:grid; grid-template-columns:5fr 7fr; gap:0 10px; padding-block:12px 0}
+  .o3-menu .wrap > *{grid-column:1/-1}
+  .o3-menu .lunch{order:-2; grid-column:1; margin:0 0 10px}
+  .o3-menu .lunch .menu{grid-template-columns:1fr}
+  .o3-menu .extras{order:-1; grid-column:2; grid-template-columns:1fr; gap:8px; margin:0 0 10px}
+  .o3-menu .lunch[hidden] ~ .extras{grid-column:1/-1}
   .o3-menu .ex{padding:8px 12px; background:none}
   .o3-menu .ex h3{font-size:19px} .o3-menu .ex .mi-n{font-size:15.5px}
-  .o3-menu .ex p, .o3-menu .blist{font-size:14px; line-height:1.35; margin-top:4px; gap:2px}
-  .o3-menu .sub{font-size:14px; max-width:none; margin-top:0}
+  .o3-menu .ex p, .o3-menu .ex .blist{font-size:14px; line-height:1.35; margin-top:3px}
+  .o3-menu .ex .blist{display:flex; flex-wrap:wrap; gap:0 16px}
+  .o3-menu .sub{font-size:14px; max-width:none; margin-top:0} .o3-menu h2 + .sub{display:none}
   .o3-menu .carnes{margin-top:5px}
   .o3-menu .chips{gap:4px} .o3-menu .chips li{padding:1px 9px; font-size:13px; background:none}
   .o3-menu .cols{grid-template-columns:1fr 1fr; gap:0 30px; margin-top:6px}
-  .o3-menu .mi, .o3-menu .mi.pic{grid-template-columns:1fr auto; gap:0 12px; padding:4px 0; break-inside:avoid}
+  .o3-menu .mi, .o3-menu .mi.pic{grid-template-columns:1fr auto; gap:0 12px; padding:3px 0; break-inside:avoid}
   .o3-menu .mi-n, .o3-menu .mi-p{font-size:17px}
   .o3-menu .mi .mi-x{grid-column:1/-1; font-size:13px; line-height:1.3; opacity:1}
   .o3-band{background:none; color:var(--ink)}
-  .o3-band .wrap{grid-template-columns:repeat(3,1fr); gap:18px; padding-block:12px 0}
+  .o3-band .wrap{grid-template-columns:repeat(3,1fr); gap:18px; padding-block:8px 0}
   .o3-band h3{font-size:19px; color:var(--cob)}
   .o3-band p{font-size:14px; line-height:1.35; margin-top:2px; color:inherit}
   .timed .o3-facts li:last-child, .timed .o3-band [data-hours-en], .timed .o3-band [data-hours-es]{display:none} /* "open now" means nothing on paper: the week's hours go there instead */
-  .paper{display:block}
+  .paper{display:block} .o3-band .paper{line-height:1.2}
 }
 </style>
 
@@ -457,12 +467,13 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   <section class="o3-menu" id="menu">
     <div class="wrap">
       <h2 class="disp"><span class="en">The menu</span><span class="es">El menú</span></h2>
-      <p class="sub"><span class="en">Prices as posted at the truck. Pick any carne for tacos, tortas, burritos, sopes and gorditas:</span><span class="es">Precios como están en la troca. Elige cualquier carne para tacos, tortas, burritos, sopes y gorditas:</span></p>
+      <p class="sub"><span class="en">Prices as posted at the truck.</span><span class="es">Precios como están en la troca.</span></p>
+      <div class="ex lunch"><h3><span class="en">Lunch combos</span><span class="es">Combos de almuerzo</span></h3><div data-combos></div><p><span class="en">Lunch for the crew or the office? Delivery is free on orders over $40.<span data-phone-call></span></span><span class="es">¿Almuerzo para la oficina o para el equipo de trabajo? La entrega es gratis en pedidos de más de $40.<span data-phone-call-es></span></span></p></div>
+      <p class="sub"><span class="en">Pick any carne for tacos, tortas, burritos, sopes and gorditas:</span><span class="es">Elige cualquier carne para tacos, tortas, burritos, sopes y gorditas:</span></p>
       <div class="carnes" data-carnes></div>
       <noscript><p class="sub en">JavaScript is turned off in this browser, so the menu can't load here. Ask at the window.</p><p class="sub es">Este navegador tiene JavaScript desactivado y el menú no puede cargar aquí. Pregunta en la ventanilla.</p></noscript>
       <div class="cols" data-menu data-split></div>
       <div class="extras">
-        <div class="ex"><h3><span class="en">Lunch combos</span><span class="es">Combos de almuerzo</span></h3><div data-combos></div></div>
         <div class="ex"><h3><span class="en">Breakfast tacos</span><span class="es">Tacos de desayuno</span></h3><div data-breakfast></div><p><span class="en">Flour or corn tortilla.</span><span class="es">Tortilla de harina o de maíz.</span></p></div>
         <div class="ex"><h3><span class="en">To drink</span><span class="es">Para tomar</span></h3><p><span class="en">Agua fresca del día, 100% natural. Ask at the window what we made this morning.</span><span class="es">Agua fresca del día, 100% natural. Pregunta en la ventanilla cuál hicimos hoy.</span></p></div>
       </div>
@@ -471,7 +482,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 
   <section class="o3-band">
     <div class="wrap">
-      <div><h3><span class="en">Delivery</span><span class="es">Entrega a domicilio</span></h3><p><span class="en">Free on orders over $40, like lunch for the crew or the office. <span data-phone-sentence></span></span><span class="es">Gratis en pedidos de más de $40, como el almuerzo de la oficina o del equipo de trabajo. <span data-phone-sentence-es></span></span></p></div>
+      <div><h3><span class="en">Delivery</span><span class="es">Entrega a domicilio</span></h3><p><span class="en">Free on orders over $40. <span data-phone-sentence></span></span><span class="es">Gratis en pedidos de más de $40. <span data-phone-sentence-es></span></span></p></div>
       <div><h3><span class="en">Taquizas &amp; cazuelas</span><span class="es">Taquizas y cazuelas</span></h3><p><span class="en">Taco bars and big pots of guisado for any event. We set up, we cook, your guests eat. <a href="#catering">See catering</a></span><span class="es">Barras de tacos y cazuelas de guisado para cualquier evento. Nosotros montamos y cocinamos; tus invitados comen. <a href="#catering">Ver taquizas</a></span></p></div>
       <div><h3><span class="en">At the window</span><span class="es">En la ventanilla</span></h3><p><span class="en">Cash and all major cards. <span data-hours-en></span></span><span class="es">Efectivo y todas las tarjetas. <span data-hours-es></span></span></p><p class="paper" data-week hidden></p></div>
     </div>
@@ -611,7 +622,7 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", revie
       el.innerHTML = three.map(m => '<li><a href="#menu"><span class="rim">' + plate(photo(m)) + '</span><span class="t">' + bt(m.en, m.es) + '</span> ' + esc(m.p) + '</a></li>').join('');
       el.hidden = !three.length;
     });
-    document.querySelectorAll('[data-combos]').forEach(el => { el.innerHTML = COMBOS.length ? menuHTML(COMBOS) : '<p class="mi-x">' + bi('Coming soon.', 'Muy pronto.') + '</p>' });
+    document.querySelectorAll('[data-combos]').forEach(el => { el.innerHTML = menuHTML(COMBOS); el.closest('.ex').hidden = !COMBOS.length });
     document.querySelectorAll('[data-carnes]').forEach(el => {
       el.innerHTML = '<ul class="chips" aria-label="Carnes">' + CARNES.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul>';
     });
@@ -643,6 +654,8 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", revie
     const ig = social(INFO.instagram, 'instagram.com/'), fb = social(INFO.facebook, 'facebook.com/'), tt = social(INFO.tiktok, 'tiktok.com/@'), dd = social(INFO.doordash, 'doordash.com/');
     const ddText = dd ? '<a href="' + esc(dd) + '" target="_blank" rel="noopener">DoorDash</a>' : 'DoorDash';
     document.querySelectorAll('[data-phone-sentence]').forEach(el => el.innerHTML = (digits ? 'Call <a href="' + tel + '">' + esc(nice) + '</a>, or find us on ' : 'Find us on ') + ddText + '.');
+    document.querySelectorAll('[data-phone-call]').forEach(el => el.innerHTML = digits ? ' Call <a href="' + tel + '">' + esc(nice) + '</a>.' : '');
+    document.querySelectorAll('[data-phone-call-es]').forEach(el => el.innerHTML = digits ? ' Llama al <a href="' + tel + '">' + esc(nice) + '</a>.' : '');
     document.querySelectorAll('[data-cater-call-en]').forEach(el => el.innerHTML = digits ? '<a href="' + tel + '">Call ' + esc(nice) + '</a>' : 'Ask at the window.');
     document.querySelectorAll('[data-cater-call-es]').forEach(el => el.innerHTML = digits ? '<a href="' + tel + '">Llama al ' + esc(nice) + '</a>' : 'Pregunta en la ventanilla.');
     document.querySelectorAll('[data-phone-sentence-es]').forEach(el => el.innerHTML = (digits ? 'Llama al <a href="' + tel + '">' + esc(nice) + '</a> o búscanos en ' : 'Búscanos en ') + ddText + '.');
