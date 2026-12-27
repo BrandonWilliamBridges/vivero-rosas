@@ -185,20 +185,26 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .o3-cater .plan{display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center; background:var(--cob); color:#fff; padding:36px 40px; border-radius:4px}
 .o3-cater h2{font-size:clamp(34px, 5vw, 52px); line-height:1; color:var(--yolk)}
 .o3-cater .lead{font-size:19px; color:#dbe3f6; margin-top:12px; max-width:46ch}
-.o3-cater .call{font-size:20px; color:#dbe3f6}
-.o3-cater .call a{color:#fff; font-weight:700}
+.o3-cater .call{margin-top:20px; font-size:19px; color:#dbe3f6}
+.o3-cater .call a{display:inline-flex; align-items:center; min-height:48px; padding:0 20px; border-radius:4px; background:var(--yolk); color:var(--ink); font-weight:700; text-decoration:none}
+.o3-cater .call a:hover{background:#fff}
+.o3-cater .pics{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.o3-cater .pics img{display:block; width:100%; height:auto; border:5px solid #fff; border-radius:2px}
 .o3-cater [data-catering]{margin-top:12px; color:#dbe3f6}
 .o3-cater [data-catering] h4{color:var(--yolk); opacity:1}
 .o3-band a[href="#catering"]{color:var(--yolk)}
 .o3-gal{padding-block:72px}
 .o3-gal h2{font-size:clamp(36px, 5vw, 56px)}
-.o3-gal .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:28px}
-.o3-gal .ph{aspect-ratio:4/3; border:6px solid #fff; outline:1.5px solid var(--cob)}
+.o3-gal .grid{display:grid; grid-template-columns:2fr 1fr; gap:22px; margin-top:28px} /* 8:5 beside 4:5, so both photos are the same height */
+.o3-gal figure{margin:0}
+.o3-gal .ph{aspect-ratio:8/5; border:6px solid #fff; outline:1.5px solid var(--cob)}
+.o3-gal figure + figure .ph{aspect-ratio:4/5}
+.o3-gal figcaption{margin-top:12px; font-family:"Caveat", cursive; font-size:27px; font-weight:500; line-height:1.15; color:var(--cob); text-align:center; text-wrap:balance}
 .o3-letter{padding-block:0 80px; scroll-margin-top:80px}
 .o3-letter .inner{display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center; background:#fff; border:1.5px solid var(--cob); padding:40px; border-radius:4px}
 .o3-letter h2{font-size:clamp(34px, 5vw, 52px)}
 .o3-letter p{font-size:18px; color:var(--mut); margin-top:10px; max-width:44ch}
-.o3-letter .sig{font-family:"Caveat", cursive; font-size:34px; color:var(--cob); margin-top:14px}
+.o3-letter .sig{font-family:"Caveat", cursive; font-size:32px; line-height:1.1; text-wrap:balance; color:var(--cob); margin-top:16px}
 .o3-letter dl{display:grid; gap:12px}
 .o3-letter dt{font-size:12px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; color:var(--cob)}
 .o3-letter dd{margin:0; font-size:18px}
@@ -220,8 +226,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   .o3-story, .o3-menu .cols, .o3-letter .inner{grid-template-columns:1fr}
   .o3-hero{column-gap:32px; padding-block:48px}
   .o3-band .wrap, .o3-menu .extras{grid-template-columns:1fr}
-  .o3-cater .plan{grid-template-columns:1fr; gap:20px}
-  .o3-cater .plan{padding:28px 22px}
+  .o3-cater .plan{grid-template-columns:1fr 1fr; gap:24px; padding:28px 22px}
 }
 @media (max-width: 700px){
   /* phones: headline, what to do and where, then the family, then the words that go with the photo */
@@ -230,6 +235,11 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   .o3-frame .ph{aspect-ratio:7/6; object-position:50% 100%}
   .o3-acts{margin-top:22px}
   .o3-facts{margin-top:14px; font-size:16px}
+  .o3-gal{padding-block:56px}
+  .o3-gal .grid{grid-template-columns:1fr; margin-top:20px}
+  .o3-cater .plan{grid-template-columns:1fr}
+  .o3-letter .inner{padding:28px 22px; gap:28px}
+  .o3-letter .o3-acts a{flex:1 1 auto; padding:0 8px}
   .navlink.wide{display:none}
   .dock{position:fixed; inset:auto 0 0; z-index:40; display:flex; gap:8px; padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px)); background:var(--paper); border-top:1.5px solid var(--cob); visibility:hidden; transform:translateY(100%); transition:transform .22s, visibility .22s}
   .dock.on{visibility:visible; transform:none}
@@ -237,7 +247,6 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 }
 @media (max-width: 700px) and (prefers-reduced-motion: reduce){ .dock{transition:none} }
 @media (max-width: 520px){
-  .o3-gal .grid{grid-template-columns:1fr 1fr}
   .recipe{padding-inline:18px}
   .recipe .rt-x{display:none}
   .recipe ul .q{width:3.4em}
@@ -351,7 +360,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg><span class="sr"><span class="en">Address:</span><span class="es">Dirección:</span></span><a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener">13925 Cypress North Houston Rd</a></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm1-13h-2v6l4.8 2.9 1-1.7-3.8-2.2V7z"/></svg><span class="sr"><span class="en">Hours:</span><span class="es">Horario:</span></span><span class="en" data-hours-en></span><span class="es" data-hours-es></span></li>
     </ul>
-    <!-- Photos: phones and computers get the small .webp copies; the .jpg is the original and the fallback. If you replace a .jpg, remake its .webp copies too (hero 1:1, gallery 4:3, cut from the center). -->
+    <!-- Photos: phones and computers get the small .webp copies; the .jpg is the original and the fallback. If you replace a .jpg, remake its .webp copies too (family 1:1, truck 8:5, window 4:5). -->
     <div class="o3-frame"><picture>
       <source type="image/webp" sizes="(max-width: 700px) calc(100vw - 60px), (max-width: 1120px) calc(50vw - 60px), 492px" srcset="img/family-660.webp 660w, img/family-878.webp 878w">
       <img class="ph" src="img/family.jpg" width="878" height="878" fetchpriority="high" alt="The Vivero de Rosas family, five people smiling together at a patio table at night" data-alt-es="La familia Vivero de Rosas, cinco personas sonriendo juntas en la mesa de un patio, de noche">
@@ -410,11 +419,13 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
     <div class="plan">
       <div>
         <h2 class="disp"><span class="en">Catering</span><span class="es">Catering</span></h2>
-        <p class="lead"><span class="en">Catering is available for your event. Call us for details.</span><span class="es">Tenemos servicio de catering para tu evento. Llámanos para más información.</span></p>
+        <p class="lead"><span class="en">Taquizas (taco bars) and cazuelas for quinceañeras, weddings, birthdays and office lunches. Call us for details.</span><span class="es">Taquizas y cazuelas para quinceañeras, bodas, cumpleaños y comidas de oficina. Llámanos para más información.</span></p>
         <div data-catering hidden></div>
+        <p class="call"><span class="en" data-cater-call-en></span><span class="es" data-cater-call-es></span></p>
       </div>
-      <div class="call">
-        <p><span class="en" data-cater-call-en></span><span class="es" data-cater-call-es></span></p>
+      <div class="pics">
+        <img src="img/catering-mesa.webp" width="480" height="480" loading="lazy" decoding="async" alt="A catering table set with clay cazuelas, cups and fresh flowers" data-alt-es="Una mesa de taquiza con cazuelas de barro, vasos y flores frescas">
+        <img src="img/catering-bocadillos.webp" width="480" height="480" loading="lazy" decoding="async" alt="A party table with boards of small bites, salsas and a tower of cups" data-alt-es="Una mesa de fiesta con tablas de bocadillos, salsas y una torre de vasos">
       </div>
     </div>
   </section>
@@ -422,22 +433,20 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   <section class="wrap o3-gal">
     <h2 class="disp"><span class="en">Around the truck</span><span class="es">Alrededor de la troca</span></h2>
     <div class="grid">
-      <picture>
-        <source type="image/webp" sizes="(max-width: 1120px) calc(50vw - 35px), 525px" srcset="img/truck-480.webp 480w, img/truck-1050.webp 1050w">
-        <img class="ph" src="img/truck.jpg" width="1050" height="788" loading="lazy" decoding="async" alt="The black Vivero de Rosas taco truck with a yellow daisy and a pink daisy on its side" data-alt-es="La troca negra de Vivero de Rosas, con una flor amarilla y una flor rosa a un lado">
-      </picture>
-      <picture>
-        <source type="image/webp" sizes="(max-width: 1120px) calc(50vw - 35px), 525px" srcset="img/window-480.webp 480w, img/window-1050.webp 1050w">
-        <img class="ph" src="img/window.jpg" width="1050" height="788" loading="lazy" decoding="async" alt="A smiling woman in an apron at the truck window, above a neon OPEN sign" data-alt-es="Una mujer sonriente con mandil en la ventanilla de la troca, arriba de un letrero OPEN de neón">
-      </picture>
-      <picture>
-        <source type="image/webp" sizes="(max-width: 1120px) calc(50vw - 35px), 525px" srcset="img/menu-480.webp 480w, img/menu-1050.webp 1050w">
-        <img class="ph" src="img/menu.jpg" width="1050" height="788" loading="lazy" decoding="async" alt="The printed menu, with photos of the tacos, tortas, burritos, sopes and plates" data-alt-es="El menú impreso, con fotos de los tacos, tortas, burritos, sopes y platillos">
-      </picture>
-      <picture>
-        <source type="image/webp" sizes="(max-width: 1120px) calc(50vw - 35px), 525px" srcset="img/taquizas-480.webp 480w, img/taquizas-1050.webp 1050w">
-        <img class="ph" src="img/taquizas.jpg" width="1050" height="788" loading="lazy" decoding="async" alt="The catering flyer: taquizas y cazuelas for any type of event" data-alt-es="El volante de catering: taquizas y cazuelas para cualquier tipo de evento">
-      </picture>
+      <figure>
+        <picture>
+          <source type="image/webp" sizes="(max-width: 700px) calc(100vw - 32px), (max-width: 1120px) 63vw, 716px" srcset="img/truck-720.webp 720w, img/truck-1440.webp 1440w">
+          <img class="ph" src="img/truck.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The black Vivero de Rosas taco truck with a yellow daisy and a pink daisy on its side" data-alt-es="La troca negra de Vivero de Rosas, con una flor amarilla y una flor rosa a un lado">
+        </picture>
+        <figcaption><span class="en">Look for the black truck with the daisies.</span><span class="es">Busca la troca negra con las flores.</span></figcaption>
+      </figure>
+      <figure>
+        <picture>
+          <source type="image/webp" sizes="(max-width: 700px) calc(100vw - 32px), (max-width: 1120px) 32vw, 358px" srcset="img/window-480.webp 480w, img/window-1008.webp 1008w">
+          <img class="ph" src="img/window.jpg" width="1008" height="1260" loading="lazy" decoding="async" alt="A smiling woman in an apron at the truck window, above a neon OPEN sign" data-alt-es="Una mujer sonriente con mandil en la ventanilla de la troca, arriba de un letrero OPEN de neón">
+        </picture>
+        <figcaption><span class="en">Order at the window or call ahead.</span><span class="es">Ordena en la ventanilla o llama antes.</span></figcaption>
+      </figure>
     </div>
   </section>
 
@@ -446,7 +455,11 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
       <div>
         <h2 class="disp"><span class="en">Pull up a chair.</span><span class="es">Toma asiento.</span></h2>
         <p><span class="en">Come by the truck, order ahead, or ask us about your next event.</span><span class="es">Ven a la troca, ordena con anticipación o pregúntanos por tu próximo evento.</span></p>
-        <div class="sig"><span class="en">With love, the Vivero de Rosas family</span><span class="es">Con cariño, la familia Vivero de Rosas</span></div>
+        <div class="sig"><span class="en">With love, the Vivero&nbsp;de&nbsp;Rosas family</span><span class="es">Con cariño, la familia Vivero&nbsp;de&nbsp;Rosas</span></div>
+        <div class="o3-acts">
+          <a class="call" data-phone-cta hidden href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg><span class="en">Call to order</span><span class="es">Llama para ordenar</span></a>
+          <a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg><span class="en">Directions</span><span class="es">Cómo llegar</span></a>
+        </div>
       </div>
       <dl>
         <div><dt><span class="en">Address</span><span class="es">Dirección</span></dt><dd><a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener">13925 Cypress North Houston Rd</a>, Cypress, TX 77429</dd></div>
@@ -563,8 +576,8 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
     const ig = social(INFO.instagram, 'instagram.com/'), fb = social(INFO.facebook, 'facebook.com/'), tt = social(INFO.tiktok, 'tiktok.com/@'), dd = social(INFO.doordash, 'doordash.com/');
     const ddText = dd ? '<a href="' + esc(dd) + '" target="_blank" rel="noopener">DoorDash</a>' : 'DoorDash';
     document.querySelectorAll('[data-phone-sentence]').forEach(el => el.innerHTML = (digits ? 'Call <a href="' + tel + '">' + esc(nice) + '</a>, or find us on ' : 'Find us on ') + ddText + '.');
-    document.querySelectorAll('[data-cater-call-en]').forEach(el => el.innerHTML = digits ? 'Call <a href="' + tel + '">' + esc(nice) + '</a>' : 'Ask at the window.');
-    document.querySelectorAll('[data-cater-call-es]').forEach(el => el.innerHTML = digits ? 'Llama al <a href="' + tel + '">' + esc(nice) + '</a>' : 'Pregunta en la ventanilla.');
+    document.querySelectorAll('[data-cater-call-en]').forEach(el => el.innerHTML = digits ? '<a href="' + tel + '">Call ' + esc(nice) + '</a>' : 'Ask at the window.');
+    document.querySelectorAll('[data-cater-call-es]').forEach(el => el.innerHTML = digits ? '<a href="' + tel + '">Llama al ' + esc(nice) + '</a>' : 'Pregunta en la ventanilla.');
     document.querySelectorAll('[data-phone-sentence-es]').forEach(el => el.innerHTML = (digits ? 'Llama al <a href="' + tel + '">' + esc(nice) + '</a> o búscanos en ' : 'Búscanos en ') + ddText + '.');
     const ICON = {
       instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.2.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.2.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.7.1-1.1.1-1.5.2-1.8.3-.4.2-.7.4-1 .7-.3.3-.5.6-.7 1-.1.3-.2.7-.3 1.8C3.4 8.5 3.4 8.9 3.4 12s0 3.5.1 4.7c.1 1.1.2 1.5.3 1.8.2.4.4.7.7 1 .3.3.6.5 1 .7.3.1.7.2 1.8.3 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c1.1-.1 1.5-.2 1.8-.3.4-.2.7-.4 1-.7.3-.3.5-.6.7-1 .1-.3.2-.7.3-1.8.1-1.2.1-1.6.1-4.7s0-3.5-.1-4.7c-.1-1.1-.2-1.5-.3-1.8-.2-.4-.4-.7-.7-1-.3-.3-.6-.5-1-.7-.3-.1-.7-.2-1.8-.3C15.5 4 15.1 4 12 4zm0 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 1.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zm5.2-2.9a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg>',
