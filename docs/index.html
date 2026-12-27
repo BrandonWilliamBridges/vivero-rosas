@@ -149,9 +149,9 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .o3-hero .sub{font-size:20px; color:var(--mut); margin-top:22px; max-width:46ch}
 .o3-hero .sub i{color:var(--ink); font-family:"DM Serif Display", Georgia, serif; font-size:1.1em}
 .o3-acts{display:flex; flex-wrap:wrap; gap:8px; margin-top:26px}
-.o3-acts a, .dock a{display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 14px; border:1.5px solid var(--cob); border-radius:4px; background:#fff; color:var(--cob); font-weight:600; text-decoration:none; white-space:nowrap}
+.o3-acts :is(a, button), .dock a{display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 14px; border:1.5px solid var(--cob); border-radius:4px; background:#fff; color:var(--cob); font-weight:600; text-decoration:none; white-space:nowrap}
 .o3-acts .call, .dock .call{background:var(--cob); color:#fff}
-.o3-acts a:hover, .dock a:hover{background:var(--ink); border-color:var(--ink); color:#fff}
+.o3-acts :is(a, button):hover, .dock a:hover{background:var(--ink); border-color:var(--ink); color:#fff}
 .o3-acts svg, .dock svg{flex:none; width:16px; height:16px; fill:currentColor}
 .dock{display:none}
 .o3-facts{list-style:none; padding:0; margin-top:18px; display:flex; flex-wrap:wrap; gap:6px 22px; font-size:17px; color:var(--mut)}
@@ -255,7 +255,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   .o3-gal .grid{grid-template-columns:1fr; margin-top:20px}
   .o3-cater .plan{grid-template-columns:1fr}
   .o3-letter .inner{padding:28px 22px; gap:28px}
-  .o3-letter .o3-acts a{flex:1 1 auto; padding:0 8px}
+  .o3-letter .o3-acts :is(a, button){flex:1 1 auto; padding:0 8px}
   .navlink.wide{display:none}
   .dock{position:fixed; inset:auto 0 0; z-index:40; display:flex; gap:8px; padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px)); background:var(--paper); border-top:1.5px solid var(--cob); visibility:hidden; transform:translateY(100%); transition:transform .22s, visibility .22s}
   .dock.on{visibility:visible; transform:none}
@@ -374,11 +374,11 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
     </div>
     <div class="o3-acts">
       <a href="#menu"><span class="en">Menu</span><span class="es">Menú</span></a>
-      <a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener"><span class="en">Directions</span><span class="es">Cómo llegar</span></a>
+      <a data-maps href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener"><span class="en">Directions</span><span class="es">Cómo llegar</span></a>
       <a class="call" data-phone-cta hidden href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg><span class="sr"><span class="en">Call</span><span class="es">Llama al</span></span> <span data-phone-text></span></a>
     </div>
     <ul class="o3-facts">
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg><span class="sr"><span class="en">Address:</span><span class="es">Dirección:</span></span><a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener">13925 Cypress North Houston Rd</a></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg><span class="sr"><span class="en">Address:</span><span class="es">Dirección:</span></span><a data-maps href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener">13925 Cypress North Houston Rd</a></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm1-13h-2v6l4.8 2.9 1-1.7-3.8-2.2V7z"/></svg><span class="sr"><span class="en">Hours:</span><span class="es">Horario:</span></span><span class="en" data-hours-en></span><span class="es" data-hours-es></span></li>
     </ul>
     <!-- Photos: phones and computers get the small .webp copies; the .jpg is the original and the fallback. If you replace a .jpg, remake its .webp copies too (family 1:1, truck 8:5, window 4:5). -->
@@ -479,11 +479,13 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
         <div class="sig"><span class="en">With love, the Vivero&nbsp;de&nbsp;Rosas family</span><span class="es">Con cariño, la familia Vivero&nbsp;de&nbsp;Rosas</span></div>
         <div class="o3-acts">
           <a class="call" data-phone-cta hidden href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg><span class="en">Call to order</span><span class="es">Llama para ordenar</span></a>
-          <a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg><span class="en">Directions</span><span class="es">Cómo llegar</span></a>
+          <a data-maps href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg><span class="en">Directions</span><span class="es">Cómo llegar</span></a>
+          <button type="button" data-share><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.1.9l-6-3.5a3.3 3.3 0 0 0 0-1.8l5.9-3.5A3 3 0 1 0 15 6l.1.7-6 3.5a3 3 0 1 0 0 4.6l6 3.5L15 19a3 3 0 1 0 3-3z"/></svg><span class="en">Share with a friend</span><span class="es">Comparte con un amigo</span></button>
+          <a data-review hidden href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg><span class="en">How was it? Tell others on Google</span><span class="es">¿Cómo estuvo? Cuéntalo en Google</span></a>
         </div>
       </div>
       <dl>
-        <div><dt><span class="en">Address</span><span class="es">Dirección</span></dt><dd><a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener">13925 Cypress North Houston Rd</a>, Cypress, TX 77429</dd></div>
+        <div><dt><span class="en">Address</span><span class="es">Dirección</span></dt><dd><a data-maps href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener">13925 Cypress North Houston Rd</a>, Cypress, TX 77429</dd></div>
         <div data-phone-row hidden><dt><span class="en">Phone</span><span class="es">Teléfono</span></dt><dd><a data-phone-link href="#"></a> <button type="button" class="copy" data-copy="" aria-live="polite"><span class="en">Copy<span class="sr"> phone number</span></span><span class="es">Copiar<span class="sr"> número de teléfono</span></span></button></dd></div>
         <div><dt><span class="en">Hours</span><span class="es">Horario</span></dt><dd><span class="en" data-hours-en></span><span class="es" data-hours-es></span><div class="week" data-week hidden></div></dd></div>
         <div data-socials-row hidden><dt><span class="en">Follow us</span><span class="es">Síguenos</span></dt><dd class="socials" data-socials></dd></div>
@@ -496,7 +498,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   <!-- phones: call and directions stay in reach while reading the menu -->
   <div class="dock" inert>
     <a class="call" data-phone-cta hidden href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg><span class="en">Call to order</span><span class="es">Llama para ordenar</span></a>
-    <a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg><span class="en">Directions</span><span class="es">Cómo llegar</span></a>
+    <a data-maps href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg><span class="en">Directions</span><span class="es">Cómo llegar</span></a>
   </div>
 </main>
 
@@ -529,7 +531,7 @@ let BREAKFAST = [
   {en:"Tocino con huevo (bacon and egg)", es:"Tocino con huevo"}
 ];
 let CATERING = {note_en:"", note_es:"", items:[]};
-let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", instagram:"", facebook:"", tiktok:"", doordash:""};
+let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", review:"", instagram:"", facebook:"", tiktok:"", doordash:""};
 
 (function(){
   const root = document.documentElement;
@@ -613,6 +615,10 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", instagram:"", 
     document.querySelectorAll('[data-phone-cta]').forEach(el => { el.hidden = !digits; el.href = tel });
     document.querySelectorAll('[data-phone-text]').forEach(el => { el.textContent = nice });
     document.querySelectorAll('[data-phone-row]').forEach(el => { el.hidden = !digits; const a = el.querySelector('[data-phone-link]'); a.textContent = nice; a.href = tel; el.querySelector('.copy').dataset.copy = digits; });
+    /* once the truck has its Google profile, directions and reviews go through it, so Google counts them */
+    const maps = web(INFO.maps), review = web(INFO.review);
+    if (maps) document.querySelectorAll('[data-maps]').forEach(a => { a.href = maps });
+    document.querySelectorAll('[data-review]').forEach(a => { a.hidden = !review; a.href = review || '#' });
     renderHours();
     /* keep the facts search engines read in step with menu.json */
     try{
@@ -622,6 +628,7 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", instagram:"", 
       r.telephone = digits ? '+1-' + nice : undefined;
       r.sameAs = [ig, fb, tt].filter(Boolean); if (!r.sameAs.length) delete r.sameAs;
       r.openingHoursSpecification = hoursData(); if (!r.openingHoursSpecification.length) delete r.openingHoursSpecification;
+      if (maps) r.hasMap = maps;
       r.hasMenu.hasMenuSection = [
         {"@type":"MenuSection", name:"Tacos & Plates", hasMenuItem: MENU.map(item)},
         {"@type":"MenuSection", name:"Lunch Combos", hasMenuItem: COMBOS.map(item)},
@@ -637,6 +644,7 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", instagram:"", 
      menu.json holds the times for each day in info.week, like {"mon":"06:30-20:30", "sun":""}; a day without times is closed.
      info.back is the first day open again after days off ("2027-01-04"); it stops counting by itself when that day comes. */
   const DAYS = ['sun','mon','tue','wed','thu','fri','sat'];
+  const web = v => /^https:\/\/[^\s"<>]+$/i.test(String(v || '').trim()) ? String(v).trim() : '';
   const span = v => { const m = /^(\d\d):(\d\d)-(\d\d):(\d\d)$/.exec(v || ''); if (!m) return null;
     const o = m[1] * 60 + +m[2], c = m[3] * 60 + +m[4]; return {o, c: c > o ? c : c + 1440}; }; /* closing after midnight */
   const clock = (t, l) => { const h = Math.floor(t / 60) % 24, m = t % 60;
@@ -747,6 +755,18 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", instagram:"", 
       if (!ok) return getSelection().selectAllChildren(b.parentNode.querySelector('[data-phone-link]')); /* cannot copy here: highlight the number instead */
       b.dataset.done = '1'; b.innerHTML = bi('Copied', 'Copiado'); clearTimeout(timer);
       timer = setTimeout(() => { b.dataset.done = ''; b.innerHTML = label }, 1600);
+    });
+  });
+
+  /* ---------- share: the phone's own share sheet, or a copied link where there is none ---------- */
+  document.querySelectorAll('[data-share]').forEach(b => {
+    const label = b.innerHTML; let timer;
+    b.addEventListener('click', async () => {
+      const url = document.querySelector('link[hreflang="' + root.lang + '"]').href;
+      if (navigator.share) return navigator.share({title: document.title, url}).catch(() => {});
+      const ok = await copyText(url); b.focus(); clearTimeout(timer);
+      b.innerHTML = ok ? bi('Link copied', 'Enlace copiado') : esc(url.replace('https://', ''));
+      timer = setTimeout(() => { b.innerHTML = label }, 2400);
     });
   });
 })();
