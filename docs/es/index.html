@@ -600,7 +600,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
     </div>
     <ul class="o3-facts">
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg><span class="sr"><span class="es">Dirección:</span></span><a data-maps href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener">13925 Cypress North Houston Rd</a></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm1-13h-2v6l4.8 2.9 1-1.7-3.8-2.2V7z"/></svg><span class="sr"><span class="es">Horario:</span></span><span class="es" data-hours-es></span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm1-13h-2v6l4.8 2.9 1-1.7-3.8-2.2V7z"/></svg><span class="sr"><span class="es">Horario:</span></span><span class="es" data-hours-es>Llama para el horario de hoy</span></li>
     </ul>
     <!-- Photos: phones and computers get the small .webp copies; the .jpg is the original and the fallback. If you replace a .jpg, remake its .webp copies too (family 1:1, truck 8:5, window 4:5). -->
     <div class="o3-frame"><picture>
@@ -807,7 +807,9 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", revie
       el.innerHTML = h;
       el.hidden = !h;
     });
-    /* phone and hours, editable from the admin */
+  }
+  /* phone, hours and links, editable from the admin */
+  function renderInfo(){
     const digits = String(INFO.phone || '').replace(/\D/g, '');
     const nice = digits.length === 10 ? digits.slice(0,3) + '-' + digits.slice(3,6) + '-' + digits.slice(6) : (INFO.phone || '');
     const tel = digits ? 'tel:+1' + digits : '';
@@ -922,15 +924,19 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", revie
     if (now && own.en) lines.push(bi(own.en, own.es));
     document.querySelectorAll('[data-week]').forEach(el => { el.hidden = !lines.length; el.innerHTML = lines.join(''); });
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHours() }); /* a page left open says the right thing when it comes back */
 
   renderMenus();
-  /* live menu: menu.json is edited from the admin page and committed to the site */
-  fetch(BASE + 'menu.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(d => {
-    if (!d || !Array.isArray(d.menu)) return;
-    MENU = d.menu; COMBOS = d.combos || []; CARNES = d.carnes || CARNES; BREAKFAST = d.breakfast || BREAKFAST; CATERING = d.catering || CATERING; INFO = d.info || INFO;
-    renderMenus();
-  }).catch(() => {});
+  /* live menu: menu.json is edited from the admin page and committed to the site. The phone number is only there, so on a weak signal try again. */
+  (function load(tries){
+    fetch(BASE + 'menu.json', {cache:'no-store'}).then(r => { if (!r.ok) throw r; return r.json() }).then(d => {
+      if (d && Array.isArray(d.menu)){
+        MENU = d.menu; COMBOS = d.combos || []; CARNES = d.carnes || CARNES; BREAKFAST = d.breakfast || BREAKFAST; CATERING = d.catering || CATERING; INFO = d.info || INFO;
+        renderMenus();
+      }
+      renderInfo();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHours() }); /* a page left open says the right thing when it comes back */
+    }).catch(() => { if (tries) setTimeout(load, 3000, tries - 1); else renderInfo(); });
+  })(4);
 
   /* ---------- language: chosen at the top of the page, switched here ---------- */
   const TITLE = {en: document.title, es: document.querySelector('title').dataset.es || document.title};
