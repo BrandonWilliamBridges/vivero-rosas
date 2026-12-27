@@ -1,9 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vivero de Rosas · Taco truck in Cypress, TX</title>
+<script>
+/* Pick the language before anything is drawn: the saved choice, else the phone's language. */
+(function(d, l){
+  try{ l = localStorage.getItem('vr-lang') }catch(e){}
+  if (l !== 'en' && l !== 'es') l = /^es/i.test(navigator.language || '') ? 'es' : 'en';
+  d.lang = d.dataset.lang = l;
+})(document.documentElement);
+</script>
 <meta name="description" content="Vivero de Rosas is a family-owned taco truck at 13925 Cypress North Houston Rd, Cypress, TX 77429. Handmade tortillas, quesabirria, pizza birria, tortas, sopes, breakfast tacos and catering (taquizas y cazuelas). Free delivery on orders over $40.">
 <meta name="keywords" content="Vivero de Rosas, taco truck Cypress TX, tacos Cypress Texas, quesabirria Cypress, birria Houston, taquiza Cypress, catering tacos Houston, breakfast tacos Cypress North Houston Rd">
 <meta property="og:type" content="restaurant.restaurant">
@@ -25,7 +33,7 @@
 /* Vivero de Rosas · the "Sobremesa" design: Talavera blue and white, family story first. Menu, phone and hours come from menu.json (edited at /admin/). */
 html{box-sizing:border-box} body{margin:0; padding:0} img{max-width:100%} [hidden]{display:none !important}
 
-/* Layout: a quiet shell (sticky tab bar + chooser) wrapping five self-contained restaurant designs for the same taco truck, one visible at a time. */
+/* Layout: a thin top bar (--sh- colors), then the one-page site (.o3). */
 :root{
   --sh-bg:#f6f4f0; --sh-fg:#1b1a17; --sh-mut:#625d55; --sh-line:#dcd7cf; --sh-card:#ffffff; --sh-acc:#d9237a; --sh-acc2:#f2b705;
   --sh-font:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -184,6 +192,13 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   .recipe .rt-x{display:none}
   .recipe .meta{gap:8px 16px}
 }
+@media (max-width: 374px){ /* small phones: keep the top bar on one line */
+  .bar .wrap{gap:8px}
+  .brand{letter-spacing:0}
+  .navlink{padding-inline:10px}
+  .seg button{padding-inline:9px}
+}
+@media (max-width: 350px){ .brand svg{display:none} }
 </style>
 
 <script type="application/ld+json">
@@ -259,8 +274,8 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
     <div class="tools">
       <a class="navlink" href="#catering">Catering</a>
       <div class="seg" role="group" aria-label="Language / Idioma">
-        <button data-lang="en" aria-pressed="true">EN</button>
-        <button data-lang="es" aria-pressed="false">ES</button>
+        <button type="button" data-lang="en" aria-pressed="true" aria-label="English" lang="en">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false" aria-label="Español" lang="es">ES</button>
       </div>
     </div>
   </div>
@@ -272,8 +287,8 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   <div class="wrap o3-hero">
     <div>
       <div class="eyebrow"><span class="en">Vivero de Rosas · Cypress, Texas</span><span class="es">Vivero de Rosas · Cypress, Texas</span></div>
-      <h1 class="disp"><span class="en">Hecho a mano, <em>every day.</em></span><span class="es">Hecho a mano, <em>todos los días.</em></span></h1>
-      <p class="sub"><span class="en">We're a family-owned taco truck on Cypress North Houston Road. Our tortillas are pressed by hand, our birria simmers all morning, and the best part of the meal is still the <i>sobremesa</i>, the time you stay at the table talking after the plates are empty.</span><span class="es">Somos una taquería familiar sobre ruedas en Cypress North Houston Road. Las tortillas se hacen a mano, la birria se cuece toda la mañana, y lo mejor de la comida sigue siendo la <i>sobremesa</i>, ese rato que te quedas platicando cuando ya no queda nada en el plato.</span></p>
+      <h1 class="disp"><span class="en"><span lang="es">Hecho a mano,</span> <em>every day.</em></span><span class="es">Hecho a mano, <em>todos los días.</em></span></h1>
+      <p class="sub"><span class="en">We're a family-owned taco truck on Cypress North Houston Road. Our tortillas are pressed by hand, our birria simmers all morning, and the best part of the meal is still the <i lang="es">sobremesa</i>, the time you stay at the table talking after the plates are empty.</span><span class="es">Somos una taquería familiar sobre ruedas en Cypress North Houston Road. Las tortillas se hacen a mano, la birria se cuece toda la mañana, y lo mejor de la comida sigue siendo la <i>sobremesa</i>, ese rato que te quedas platicando cuando ya no queda nada en el plato.</span></p>
     </div>
     <!-- Photos: phones and computers get the small .webp copies; the .jpg is the original and the fallback. If you replace a .jpg, remake its .webp copies too (hero 1:1, gallery 4:3, cut from the center). -->
     <div class="o3-frame"><picture>
@@ -288,11 +303,11 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
       <div class="body">
         <p><span class="en">Every family has a dish it's known for. Ours is birria: beef cooked low and slow with dried chiles until it falls apart, served three ways. In crispy quesabirria tacos with consomé. Pressed into a pizza birria cut into slices. And ladled over noodles as ramen birria.</span><span class="es">Toda familia tiene un platillo por el que la conocen. El nuestro es la birria: res cocida a fuego lento con chiles secos hasta que se deshace, servida de tres formas. En tacos de quesabirria con consomé. Prensada en una pizza birria en rebanadas. Y sobre fideos como ramen birria.</span></p>
         <p><span class="en">The name Vivero de Rosas means "rose nursery." A nursery is where things are raised carefully by hand. So is a kitchen.</span><span class="es">Vivero de Rosas: un vivero es donde las plantas se crían con cuidado y a mano. Una cocina también.</span></p>
-        <p class="def"><b>so·bre·me·sa</b><br><span class="en">The time spent at the table after a meal, talking, laughing, and having one more agua fresca.</span><span class="es">El tiempo que se pasa en la mesa después de comer, platicando, riendo y pidiendo otra agua fresca.</span></p>
+        <p class="def"><b lang="es">so·bre·me·sa</b><br><span class="en">The time spent at the table after a meal, talking, laughing, and having one more agua fresca.</span><span class="es">El tiempo que se pasa en la mesa después de comer, platicando, riendo y pidiendo otra agua fresca.</span></p>
       </div>
     </div>
-    <div class="recipe" aria-label="House recipe">
-      <div class="rt"><span class="en">House Recipe<span class="rt-x"> · Vivero de Rosas</span></span><span class="es">Receta de la Casa<span class="rt-x"> · Vivero de Rosas</span></span></div>
+    <div class="recipe" role="group" aria-labelledby="receta">
+      <div class="rt" id="receta"><span class="en">House Recipe<span class="rt-x"> · Vivero de Rosas</span></span><span class="es">Receta de la Casa<span class="rt-x"> · Vivero de Rosas</span></span></div>
       <div class="meta"><span><span class="en">Serves: all of Cypress</span><span class="es">Porciones: todo Cypress</span></span><span><span class="en">Time: since the beginning</span><span class="es">Tiempo: desde el principio</span></span></div>
       <ul>
         <li><span class="q">1</span><span><span class="en">family, all hands in</span><span class="es">familia, todos ayudando</span></span></li>
@@ -309,6 +324,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
     <div class="wrap">
       <h2 class="disp"><span class="en">The menu</span><span class="es">El menú</span></h2>
       <p class="sub"><span class="en">Prices as posted at the truck. Any carne on tacos, tortas, burritos, sopes and gorditas.</span><span class="es">Precios como están en la troca. Cualquier carne en tacos, tortas, burritos, sopes y gorditas.</span></p>
+      <noscript><p class="sub">JavaScript is turned off in this browser, so the menu can't load here. Ask at the window.</p><p class="sub" lang="es">Este navegador tiene JavaScript desactivado y el menú no puede cargar aquí. Pregunta en la ventanilla.</p></noscript>
       <div class="cols" data-menu data-split></div>
       <div class="extras">
         <div class="ex"><h3><span class="en">Lunch combos</span><span class="es">Combos de almuerzo</span></h3><div data-combos></div></div>
@@ -414,10 +430,7 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
 
 (function(){
   const root = document.documentElement;
-  const store = {
-    get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
-    set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
-  };
+  const store = { set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} } };
   const bi = (en, es) => '<span class="en">' + en + '</span><span class="es">' + es + '</span>';
 
   /* ---------- render shared menu blocks ---------- */
@@ -511,14 +524,15 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
     renderMenus();
   }).catch(() => {});
 
-  /* ---------- language: saved choice, else the phone's language ---------- */
+  /* ---------- language: chosen at the top of the page, switched here ---------- */
+  const TITLE = {en: document.title, es: 'Vivero de Rosas · Taquería sobre ruedas en Cypress, TX'};
   function setLang(l){
     root.dataset.lang = l; root.lang = l;
+    document.title = TITLE[l];
     document.querySelectorAll('button[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
     document.querySelectorAll('img[data-alt-es]').forEach(i => { i.dataset.altEn = i.dataset.altEn || i.alt; i.alt = l === 'es' ? i.dataset.altEs : i.dataset.altEn; });
   }
-  const saved = store.get('vr-lang');
-  setLang(saved || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en'));
+  setLang(root.dataset.lang);
   document.querySelectorAll('button[data-lang]').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); store.set('vr-lang', b.dataset.lang); }));
 
   /* ---------- copy phone ---------- */
