@@ -139,7 +139,8 @@
     if (!Array.isArray(d.menu)) throw new Error('no menu');
     ['combos','carnes','breakfast'].forEach(k => { d[k] = d[k] || [] });
     d.catering = Object.assign({note_en:'', note_es:''}, d.catering); d.catering.items = d.catering.items || [];
-    d.info = Object.assign({}, d.info);
+    d.info = Object.assign({}, d.info); d.info.week = Object.assign({}, d.info.week);
+    Object.keys(d.info.week).forEach(k => { d.info.week[k] = String(d.info.week[k] || '') });
     return d;
   }
   async function openEditor(){
@@ -176,8 +177,17 @@
   const lists = { menu: () => data.menu, combos: () => data.combos, breakfast: () => data.breakfast, catering: () => data.catering.items };
   const holders = { menu: 'menuList', combos: 'combosList', breakfast: 'breakfastList', catering: 'cateringList' };
   /* plain fields: the box on the page, and where its text is kept */
-  const FIELDS = { catEn: ['catering','note_en'], catEs: ['catering','note_es'], infoPhone: ['info','phone'], infoHoursEn: ['info','hours_en'], infoHoursEs: ['info','hours_es'],
-    infoInstagram: ['info','instagram'], infoFacebook: ['info','facebook'], infoTiktok: ['info','tiktok'], infoDoordash: ['info','doordash'] };
+  const FIELDS = { catEn: ['catering','note_en'], catEs: ['catering','note_es'], infoPhone: ['info','phone'], infoHoursEn: ['info','hours_en'], infoHoursEs: ['info','hours_es'], infoBack: ['info','back'],
+    infoMaps: ['info','maps'], infoReview: ['info','review'], infoInstagram: ['info','instagram'], infoFacebook: ['info','facebook'], infoTiktok: ['info','tiktok'], infoDoordash: ['info','doordash'] };
+
+  /* hours: info.week holds "06:30-20:30" for each open day; a day that is not there is closed */
+  const DAYS = {mon:'Monday', tue:'Tuesday', wed:'Wednesday', thu:'Thursday', fri:'Friday', sat:'Saturday', sun:'Sunday'};
+  const whole = v => /^\d\d:\d\d-\d\d:\d\d$/.test(v || '');
+  function dayRow(d){
+    const v = data.info.week[d], [o, c] = (v || '').split('-'), n = DAYS[d];
+    return '<div class="day" data-day="' + d + '"><label class="ck"><input type="checkbox" data-w="on"' + (v ? ' checked' : '') + '> <span>' + n.slice(0, 3) + '<i>' + n.slice(3) + '</i></span></label>' +
+      (v ? '<input type="time" data-w="o" value="' + esc(o) + '" aria-label="' + n + ' opens at"> to <input type="time" data-w="c" value="' + esc(c) + '" aria-label="' + n + ' closes at">' : '<span class="hint">Closed</span>') + '</div>';
+  }
 
   function render(){
     Object.keys(lists).forEach(k => {
@@ -186,6 +196,7 @@
     });
     $('carnesList').innerHTML = data.carnes.map((c, i) => '<span class="chip">' + esc(c) + '<button data-carne="' + i + '" title="Remove" aria-label="Remove ' + esc(c) + '">×</button></span>').join('') || '<p class="hint">No carnes listed.</p>';
     Object.keys(FIELDS).forEach(id => { const [part, k] = FIELDS[id]; $(id).value = data[part][k] || ''; });
+    $('weekList').innerHTML = Object.keys(DAYS).map(dayRow).join('');
   }
 
   document.addEventListener('input', e => {
@@ -197,6 +208,17 @@
       setDirty(true); return;
     }
     if (FIELDS[e.target.id]){ const [part, k] = FIELDS[e.target.id]; data[part][k] = e.target.value; setDirty(true); return; }
+    const row = e.target.closest('.day');
+    if (row){
+      const w = data.info.week, d = row.dataset.day, box = q => row.querySelector('[data-w="' + q + '"]');
+      if (e.target.dataset.w !== 'on') w[d] = box('o').value + '-' + box('c').value;
+      else{ /* a day just ticked starts with the hours of the open day before it */
+        const all = Object.keys(DAYS), before = all.slice(0, all.indexOf(d)).reverse().concat(all).map(k => w[k]).find(whole);
+        if (e.target.checked) w[d] = before || '-'; else delete w[d];
+        row.outerHTML = dayRow(d); document.querySelector('[data-day="' + d + '"] input').focus();
+      }
+      setDirty(true);
+    }
   });
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -230,15 +252,18 @@
 
   /* what gets saved: trimmed, a plain number as a price (2.5 becomes $2.50), Spanish filled in from English. Anything this editor does not know about stays as it was. */
   function neat(d){
-    const clean = v => String(v == null ? '' : v).trim();
+    const clean = v => String(v == null ? '' : v).trim(), today = new Date().toLocaleDateString('en-CA'); /* like 2027-01-04 */
     const item = m => { const o = Object.assign({}, m, {en: clean(m.en), es: clean(m.es) || clean(m.en)});
       if ('p' in m){ o.xen = clean(m.xen); o.xes = clean(m.xes) || clean(m.xen); o.p = clean(m.p).replace(/^\d+(\.\d\d?)?$/, '$$$&').replace(/^\$\d+\.\d$/, '$&0'); if (!m.u) delete o.u; }
       return o; };
-    const i = d.info, ph = clean(i.phone).replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+    const link = v => clean(v).replace(/^(?!https?:)(?=[\w-]+(\.[\w-]+)+\/)/i, 'https://');
+    const i = d.info, ph = clean(i.phone).replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''), week = {};
+    Object.keys(DAYS).forEach(k => { if (i.week[k]) week[k] = i.week[k] });
     return Object.assign({}, d, {
       menu: d.menu.map(item), combos: d.combos.map(item), carnes: d.carnes.map(clean).filter(Boolean), breakfast: d.breakfast.map(item),
       catering: Object.assign({}, d.catering, {note_en: clean(d.catering.note_en), note_es: clean(d.catering.note_es), items: d.catering.items.map(item)}),
       info: Object.assign({}, i, {phone: ph.length === 10 ? ph.slice(0,3) + '-' + ph.slice(3,6) + '-' + ph.slice(6) : clean(i.phone), hours_en: clean(i.hours_en), hours_es: clean(i.hours_es),
+        week, back: clean(i.back) > today ? clean(i.back) : '', maps: link(i.maps), review: link(i.review),
         instagram: clean(i.instagram), facebook: clean(i.facebook), tiktok: clean(i.tiktok), doordash: clean(i.doordash)})
     });
   }
@@ -249,6 +274,11 @@
       if (k !== 'breakfast' && !m.p) out.push((m.en || names[k] + ' ' + (n + 1)) + ' has no price');
     }));
     if (i.phone && !/^\d{3}-\d{3}-\d{4}$/.test(i.phone)) out.push('The phone number should have 10 digits (area code + number)');
+    Object.keys(i.week).forEach(k => { const [o, c] = i.week[k].split('-');
+      if (!whole(i.week[k])) out.push(DAYS[k] + ' needs an opening and a closing time'); else if (o === c) out.push(DAYS[k] + ' opens and closes at the same time'); });
+    if (i.back && Date.parse(i.back) - Date.now() > 100 * 864e5) out.push('The first day open again is more than three months away. Check the date');
+    if (i.maps && !/^https:\/\/\S+$/.test(i.maps)) out.push('The Google Maps link should start with https://');
+    if (i.review && !/^https:\/\/\S+$/.test(i.review)) out.push('The Google review link should start with https://');
     return out;
   }
   /* Someone else saved while this editor was open: part by part, keep the side that changed something. "both" names the parts changed by the two of them; there, this editor wins. */

@@ -41,6 +41,9 @@ label input, label textarea{font-weight:400; text-transform:none; letter-spacing
 .item .row{grid-column:1/-1; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
 .ck{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; color:var(--fg); text-transform:none; letter-spacing:0}
 .ck input{width:18px; height:18px; margin:0}
+.day{display:flex; align-items:center; gap:8px; min-height:46px; margin-top:6px}
+.day .ck{flex:0 0 116px; min-height:44px; font-size:15px}
+.day input[type="time"]{width:auto; min-width:0; flex:0 1 128px; padding-inline:8px}
 .item .row .sp{flex:1}
 .item .n{font-weight:800; color:var(--acc); font-size:13px; align-self:center}
 .price{max-width:140px}
@@ -67,7 +70,13 @@ dialog{border:1px solid var(--line); border-radius:14px; background:var(--card);
 dialog::backdrop{background:rgb(0 0 0 / .5)}
 dialog form{display:grid; gap:14px}
 .link{background:none; border:0; color:var(--mut); text-decoration:underline; padding:0; font-size:13px}
-@media (max-width:600px){ .item{grid-template-columns:1fr} }
+@media (max-width:600px){
+  .item{grid-template-columns:1fr}
+  .day{gap:6px} .day .ck{flex-basis:66px} .day .ck i{font-size:0} .day input[type="time"]{flex:1 1 0; padding-inline:8px 4px} /* Mon, Tue: room for the times */
+  .day input::-webkit-calendar-picker-indicator{display:none} /* a tap opens the clock anyway */
+}
+@media (max-width:350px){ .day{flex-wrap:wrap} .day .ck{flex-basis:100%; min-height:30px} }
+.day .ck i{font-style:normal}
 [hidden]{display:none !important}
 </style>
 </head>
@@ -123,16 +132,27 @@ dialog form{display:grid; gap:14px}
 
 <!-- ============ editor ============ -->
 <div class="wrap" id="editor" hidden>
-  <h2>Phone, hours and socials<small>The business phone shows on the site with a tap-to-call link. Leave it empty to show no phone. Hours are free text, for example "Tue–Sun 7am–3pm". Socials appear as a "Follow us" line only when filled in; a handle like @viveroderosas or a full link both work.</small></h2>
+  <h2>Hours<small>Tick the days you open. The site then says "Open now until 8:30 pm" or "Closed now", lists the week, and gives Google the same hours. With no day ticked it asks people to call.</small></h2>
+  <div class="card">
+    <div id="weekList"></div>
+    <div class="item" style="margin-top:14px">
+      <label class="full">Closed for a few days? First day open again<input id="infoBack" type="date" style="max-width:220px"></label>
+      <label>Note about the hours (English)<input id="infoHoursEn" placeholder="Breakfast until 11 am"></label>
+      <label>Note about the hours (Spanish)<input id="infoHoursEs" placeholder="Desayuno hasta las 11 a.m."></label>
+    </div>
+    <p class="hint" style="margin-top:10px">Until the day you open again, the site says you are closed and when you are back. The note is optional. With no day ticked, it shows in place of "Call for today's hours".</p>
+  </div>
+
+  <h2>Phone and links<small>The phone shows with a tap-to-call link; leave it empty to show no phone. A link only appears on the site once it is filled in. For Instagram and TikTok, a name like @viveroderosas works too.</small></h2>
   <div class="card item">
-    <label>Business phone<input id="infoPhone" inputmode="tel" placeholder="832-555-0100"></label>
-    <span></span>
-    <label>Hours (English)<input id="infoHoursEn" placeholder="Tue–Sun 7am–3pm"></label>
-    <label>Hours (Spanish)<input id="infoHoursEs" placeholder="Mar–Dom 7am–3pm"></label>
+    <label>Business phone<input id="infoPhone" type="tel" placeholder="832-555-0100"></label>
+    <label>DoorDash link<input id="infoDoordash" type="text" inputmode="url" placeholder="https://www.doordash.com/store/…"></label>
+    <label>Google Maps link<input id="infoMaps" type="text" inputmode="url" placeholder="https://maps.app.goo.gl/…"></label>
+    <label>Google review link<input id="infoReview" type="text" inputmode="url" placeholder="https://g.page/r/…/review"></label>
+    <p class="hint full">Both come from the truck's own Google Business Profile. With the first, the Directions buttons open the truck's Google page. With the second, the site asks "How was it? Tell others on Google".</p>
     <label>Instagram<input id="infoInstagram" placeholder="@viveroderosas"></label>
-    <label>Facebook<input id="infoFacebook" placeholder="https://facebook.com/…"></label>
+    <label>Facebook<input id="infoFacebook" type="text" inputmode="url" placeholder="https://facebook.com/…"></label>
     <label>TikTok<input id="infoTiktok" placeholder="@viveroderosas"></label>
-    <label>DoorDash link<input id="infoDoordash" placeholder="https://www.doordash.com/store/…"></label>
   </div>
 
   <h2>Menu items<small>Name and description in English and Spanish, plus the price. "Each" shows "each / c/u" after the price.</small></h2>
