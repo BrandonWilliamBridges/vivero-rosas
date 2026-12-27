@@ -100,6 +100,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .o3{--ink:#122150; --paper:#f6f8fc; --cob:#1f3f99; --yolk:#f0b323; --mut:#4c5a7d; --card:#fffdf8;
   background:var(--paper); color:var(--ink); font-family:"Source Sans 3", system-ui, sans-serif}
 .o3 .disp{font-family:"DM Serif Display", Georgia, serif; font-weight:400}
+.o3 a[href^="tel:"]{white-space:nowrap}
 .tiles{height:46px; background-color:var(--paper);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46'%3E%3Crect width='46' height='46' fill='%23f6f8fc'/%3E%3Cpath d='M0 0h46v46H0z' fill='none' stroke='%231f3f99' stroke-width='1.5'/%3E%3Cpath d='M23 6c4 6 4 11 0 17-4-6-4-11 0-17zm0 34c-4-6-4-11 0-17 4 6 4 11 0 17zM6 23c6-4 11-4 17 0-6 4-11 4-17 0zm34 0c-6 4-11 4-17 0 6-4 11-4 17 0z' fill='%231f3f99'/%3E%3Ccircle cx='23' cy='23' r='3.2' fill='%23f0b323'/%3E%3Cpath d='M0 0l7 0 0 7zM46 0l-7 0 0 7zM0 46l7 0 0-7zM46 46l-7 0 0-7z' fill='%231f3f99'/%3E%3C/svg%3E");
   background-size:46px 46px}
@@ -109,6 +110,11 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .o3-hero h1 em{color:var(--cob)}
 .o3-hero .sub{font-size:20px; color:var(--mut); margin-top:22px; max-width:46ch}
 .o3-hero .sub i{color:var(--ink); font-family:"DM Serif Display", Georgia, serif; font-size:1.1em}
+.o3-acts{display:flex; flex-wrap:wrap; gap:8px; margin-top:26px}
+.o3-acts a{display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 14px; border:1.5px solid var(--cob); border-radius:4px; background:#fff; color:var(--cob); font-weight:600; text-decoration:none; white-space:nowrap}
+.o3-acts .call{background:var(--cob); color:#fff}
+.o3-acts a:hover{background:var(--ink); border-color:var(--ink); color:#fff}
+.o3-acts svg{width:16px; height:16px; fill:currentColor}
 .o3-frame{padding:14px; border-radius:4px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%231f3f99'/%3E%3Ccircle cx='14' cy='14' r='6' fill='none' stroke='%23f6f8fc' stroke-width='2'/%3E%3Ccircle cx='14' cy='14' r='2' fill='%23f0b323'/%3E%3C/svg%3E"); background-size:28px 28px}
 .o3-frame .ph{aspect-ratio:1}
 .o3-story{padding-block:72px; display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:start}
@@ -126,7 +132,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .recipe ul .q{min-width:5.4em; color:var(--cob); font-weight:700}
 .recipe .how{font-family:"Caveat", cursive; font-size:23px; line-height:32px; color:var(--ink)}
 .recipe .how b{color:var(--cob)}
-.o3-menu{background:#fff; border-block:1.5px solid var(--cob)}
+.o3-menu{background:#fff; border-block:1.5px solid var(--cob); scroll-margin-top:56px}
 .o3-menu .wrap{padding-block:64px}
 .o3-menu h2{font-size:clamp(36px, 5vw, 56px); text-align:center}
 .o3-menu .sub{text-align:center; color:var(--mut); margin-top:8px}
@@ -186,13 +192,15 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   .o3-cater .plan{padding:28px 22px}
 }
 @media (max-width: 520px){
+  .o3-hero{padding-block:44px 56px; gap:36px}
   .o3-gal .grid{grid-template-columns:1fr 1fr}
   .recipe{padding:22px 18px 26px}
   .recipe .rt{font-size:28px; white-space:nowrap}
   .recipe .rt-x{display:none}
   .recipe .meta{gap:8px 16px}
 }
-@media (max-width: 374px){ /* small phones: keep the top bar on one line */
+@media (max-width: 374px){ /* small phones: keep the top bar and the menu/directions/call row on one line each */
+  .o3-acts a{padding:0 11px}
   .bar .wrap{gap:8px}
   .brand{letter-spacing:0}
   .navlink{padding-inline:10px}
@@ -289,6 +297,11 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
       <div class="eyebrow"><span class="en">Vivero de Rosas · Cypress, Texas</span><span class="es">Vivero de Rosas · Cypress, Texas</span></div>
       <h1 class="disp"><span class="en"><span lang="es">Hecho a mano,</span> <em>every day.</em></span><span class="es">Hecho a mano, <em>todos los días.</em></span></h1>
       <p class="sub"><span class="en">We're a family-owned taco truck on Cypress North Houston Road. Our tortillas are pressed by hand, our birria simmers all morning, and the best part of the meal is still the <i lang="es">sobremesa</i>, the time you stay at the table talking after the plates are empty.</span><span class="es">Somos una taquería familiar sobre ruedas en Cypress North Houston Road. Las tortillas se hacen a mano, la birria se cuece toda la mañana, y lo mejor de la comida sigue siendo la <i>sobremesa</i>, ese rato que te quedas platicando cuando ya no queda nada en el plato.</span></p>
+      <div class="o3-acts">
+        <a href="#menu"><span class="en">Menu</span><span class="es">Menú</span></a>
+        <a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener"><span class="en">Directions</span><span class="es">Cómo llegar</span></a>
+        <a class="call" data-phone-cta hidden href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg><span class="sr"><span class="en">Call</span><span class="es">Llama al</span></span> <span data-phone-text></span></a>
+      </div>
     </div>
     <!-- Photos: phones and computers get the small .webp copies; the .jpg is the original and the fallback. If you replace a .jpg, remake its .webp copies too (hero 1:1, gallery 4:3, cut from the center). -->
     <div class="o3-frame"><picture>
@@ -320,7 +333,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
     </div>
   </section>
 
-  <section class="o3-menu">
+  <section class="o3-menu" id="menu">
     <div class="wrap">
       <h2 class="disp"><span class="en">The menu</span><span class="es">El menú</span></h2>
       <p class="sub"><span class="en">Prices as posted at the truck. Any carne on tacos, tortas, burritos, sopes and gorditas.</span><span class="es">Precios como están en la troca. Cualquier carne en tacos, tortas, burritos, sopes y gorditas.</span></p>
@@ -488,6 +501,7 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
       const j1 = JSON.parse(ld1.textContent); const r1 = (j1['@graph'] || []).find(n => n['@type'] === 'Restaurant');
       if (r1){ const same = [ig, fb, tt].filter(Boolean); if (same.length) r1.sameAs = same; else delete r1.sameAs; ld1.textContent = JSON.stringify(j1, null, 2); }
     }catch(e){}
+    document.querySelectorAll('[data-phone-cta]').forEach(el => { el.hidden = !digits; el.href = tel; el.querySelector('[data-phone-text]').textContent = nice; });
     document.querySelectorAll('[data-phone-row]').forEach(el => { el.hidden = !digits; const a = el.querySelector('[data-phone-link]'); a.textContent = nice; a.href = tel; el.querySelector('.copy').dataset.copy = digits; });
     const hEn = INFO.hours_en || (digits ? "Call for today's hours." : 'Hours vary. Ask at the window.');
     const hEs = INFO.hours_es || (digits ? 'Llama para el horario de hoy.' : 'El horario varía. Pregunta en la ventanilla.');
