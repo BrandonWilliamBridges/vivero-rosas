@@ -54,7 +54,7 @@ a{color:inherit}
 button,label.btn{font:inherit; cursor:pointer}
 :focus-visible{outline:3px solid var(--sh-acc); outline-offset:3px}
 .wrap{max-width:1120px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px))}
-.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 
 /* ---------- shell bar ---------- */
 body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:60; background:var(--sh-card)}
@@ -325,7 +325,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
       <ul>
         <li><span class="q">1</span><span><span class="en">family, all hands in</span><span class="es">familia, todos ayudando</span></span></li>
         <li><span class="q">1</span><span><span class="en">black truck with daisies</span><span class="es">troca negra con flores</span></span></li>
-        <li><span class="q">9</span><span><span class="en">carnes, from fajita to chicharrón</span><span class="es">carnes, de fajita a chicharrón</span></span></li>
+        <li><span class="q" data-carnes-count>9</span><span><span class="en">carnes, from fajita to chicharrón</span><span class="es">carnes, de fajita a chicharrón</span></span></li>
         <li><span class="q"><span class="en">daily</span><span class="es">diario</span></span><span><span class="en">handmade corn tortillas</span><span class="es">tortillas de maíz a mano</span></span></li>
         <li><span class="q"><span class="en">to taste</span><span class="es">al gusto</span></span><span><span class="en">agua fresca del día, 100% natural</span><span class="es">agua fresca del día, 100% natural</span></span></li>
       </ul>
@@ -400,7 +400,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
       </div>
       <dl>
         <div><dt><span class="en">Address</span><span class="es">Dirección</span></dt><dd><a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener">13925 Cypress North Houston Rd</a>, Cypress, TX 77429</dd></div>
-        <div data-phone-row hidden><dt><span class="en">Phone</span><span class="es">Teléfono</span></dt><dd><a data-phone-link href="#"></a> <button class="copy" data-copy=""><span class="en">Copy</span><span class="es">Copiar</span></button></dd></div>
+        <div data-phone-row hidden><dt><span class="en">Phone</span><span class="es">Teléfono</span></dt><dd><a data-phone-link href="#"></a> <button type="button" class="copy" data-copy="" aria-live="polite"><span class="en">Copy<span class="sr"> phone number</span></span><span class="es">Copiar<span class="sr"> número de teléfono</span></span></button></dd></div>
         <div><dt><span class="en">Hours</span><span class="es">Horario</span></dt><dd><span class="en" data-hours-en></span><span class="es" data-hours-es></span></dd></div>
         <div data-socials-row hidden><dt><span class="en">Follow us</span><span class="es">Síguenos</span></dt><dd class="socials" data-socials></dd></div>
       </dl>
@@ -465,6 +465,7 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
     document.querySelectorAll('[data-carnes]').forEach(el => {
       el.innerHTML = '<ul class="chips">' + CARNES.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul>';
     });
+    document.querySelectorAll('[data-carnes-count]').forEach(el => { el.textContent = CARNES.length });
     document.querySelectorAll('[data-breakfast]').forEach(el => {
       el.innerHTML = '<ul class="blist">' + BREAKFAST.map(b => '<li>' + bt(b.en, b.es) + '</li>').join('') + '</ul>';
     });
@@ -480,7 +481,13 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
     const digits = String(INFO.phone || '').replace(/\D/g, '');
     const nice = digits.length === 10 ? digits.slice(0,3) + '-' + digits.slice(3,6) + '-' + digits.slice(6) : (INFO.phone || '');
     const tel = digits ? 'tel:+1' + digits : '';
-    const social = (v, host) => { v = String(v || '').trim(); if (!v) return ''; if (/^https?:\/\//i.test(v)) return v; return 'https://' + host + v.replace(/^@/, '').replace(/^\/+/, ''); };
+    /* a handle, a full link, or a link pasted without https:// all work */
+    const social = (v, host) => {
+      v = String(v || '').trim(); if (!v) return '';
+      if (/^https?:\/\//i.test(v)) return v;
+      if (/^([\w-]+\.)*(instagram|facebook|fb|tiktok|doordash)\.(com|me)\//i.test(v)) return 'https://' + v;
+      return 'https://' + host + v.replace(/^[@\/]+/, '');
+    };
     const ig = social(INFO.instagram, 'instagram.com/'), fb = social(INFO.facebook, 'facebook.com/'), tt = social(INFO.tiktok, 'tiktok.com/@'), dd = social(INFO.doordash, 'doordash.com/');
     const ddText = dd ? '<a href="' + esc(dd) + '" target="_blank" rel="noopener">DoorDash</a>' : 'DoorDash';
     document.querySelectorAll('[data-phone-sentence]').forEach(el => el.innerHTML = (digits ? 'Call <a href="' + tel + '">' + esc(nice) + '</a>, or find us on ' : 'Find us on ') + ddText + '.');
@@ -503,8 +510,9 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
     }catch(e){}
     document.querySelectorAll('[data-phone-cta]').forEach(el => { el.hidden = !digits; el.href = tel; el.querySelector('[data-phone-text]').textContent = nice; });
     document.querySelectorAll('[data-phone-row]').forEach(el => { el.hidden = !digits; const a = el.querySelector('[data-phone-link]'); a.textContent = nice; a.href = tel; el.querySelector('.copy').dataset.copy = digits; });
-    const hEn = INFO.hours_en || (digits ? "Call for today's hours." : 'Hours vary. Ask at the window.');
-    const hEs = INFO.hours_es || (digits ? 'Llama para el horario de hoy.' : 'El horario varía. Pregunta en la ventanilla.');
+    /* hours typed in only one language show in both */
+    const hEn = INFO.hours_en || INFO.hours_es || (digits ? "Call for today's hours." : 'Hours vary. Ask at the window.');
+    const hEs = INFO.hours_es || INFO.hours_en || (digits ? 'Llama para el horario de hoy.' : 'El horario varía. Pregunta en la ventanilla.');
     document.querySelectorAll('[data-hours-en]').forEach(el => el.textContent = hEn);
     document.querySelectorAll('[data-hours-es]').forEach(el => el.textContent = hEs);
     try{
@@ -550,11 +558,24 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
   document.querySelectorAll('button[data-lang]').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); store.set('vr-lang', b.dataset.lang); }));
 
   /* ---------- copy phone ---------- */
-  document.querySelectorAll('.copy[data-copy]').forEach(b => b.addEventListener('click', () => {
-    const v = b.dataset.copy;
-    const done = () => { b.dataset.done = '1'; b.innerHTML = bi('Copied','Copiado'); setTimeout(() => { b.dataset.done = ''; b.innerHTML = bi('Copy','Copiar') }, 1600) };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done).catch(done); else done();
-  }));
+  async function copyText(v){
+    try{ await navigator.clipboard.writeText(v); return true }catch(e){}
+    /* older phones, and the browsers inside other apps */
+    const t = document.createElement('textarea');
+    t.value = v; t.readOnly = true; t.style.cssText = 'position:fixed; top:0; left:0; opacity:0; font-size:16px';
+    document.body.append(t); t.select(); t.setSelectionRange(0, v.length);
+    let ok = false; try{ ok = document.execCommand('copy') }catch(e){}
+    t.remove(); return ok;
+  }
+  document.querySelectorAll('.copy').forEach(b => {
+    const label = b.innerHTML; let timer;
+    b.addEventListener('click', async () => {
+      const ok = await copyText(b.dataset.copy); b.focus();
+      if (!ok) return getSelection().selectAllChildren(b.parentNode.querySelector('[data-phone-link]')); /* cannot copy here: highlight the number instead */
+      b.dataset.done = '1'; b.innerHTML = bi('Copied', 'Copiado'); clearTimeout(timer);
+      timer = setTimeout(() => { b.dataset.done = ''; b.innerHTML = label }, 1600);
+    });
+  });
 })();
 </script>
 </body>
