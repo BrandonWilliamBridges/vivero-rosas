@@ -693,7 +693,8 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", revie
   const clock = (t, l) => { const h = Math.floor(t / 60) % 24, m = t % 60;
     return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + '\u00a0' + (l === 'es' ? (h < 12 ? 'a.m.' : 'p.m.') : (h < 12 ? 'am' : 'pm')); }; /* \u00a0 keeps "6:30 am" on one line */
   const las = t => (Math.floor(t / 60) % 12 === 1 ? 'la ' : 'las ') + clock(t, 'es');
-  const day = (n, l, o) => new Date(Date.UTC(2023, 0, 1 + n)).toLocaleDateString(l === 'es' ? 'es-MX' : 'en-US', Object.assign({timeZone:'UTC', weekday:'long'}, o)); /* 0 is a Sunday */
+  const NAMES = {en: 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' '), es: 'domingo lunes martes miércoles jueves viernes sábado'.split(' ')};
+  const day = (n, l) => NAMES[l][n];
   function houston(){ /* the day and time at the truck, wherever the phone is */
     const p = {}; new Intl.DateTimeFormat('en-US', {timeZone:'America/Chicago', hourCycle:'h23', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}).formatToParts(new Date()).forEach(x => { p[x.type] = x.value });
     return {date: Date.UTC(p.year, p.month - 1, p.day) / 864e5, t: (p.hour % 24) * 60 + +p.minute};
@@ -703,7 +704,8 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", revie
   const back = now => { const b = Date.parse((INFO.back || '') + 'T00:00:00Z') / 864e5; return b > now.date ? b : 0; };
   /* {en, es} for the line that says whether the truck is open now, or null when no times have been entered */
   function openLine(){
-    const now = houston(), w = week(), off = back(now), has = w.some(Boolean);
+    const w = week(), has = w.some(Boolean); if (!has && !INFO.back) return null;
+    const now = houston(), off = back(now);
     const on = date => ({en: new Date(date * 864e5).toLocaleDateString('en-US', {timeZone:'UTC', weekday:'long', month:'long', day:'numeric'}),
                          es: 'el ' + new Date(date * 864e5).toLocaleDateString('es-MX', {timeZone:'UTC', weekday:'long', month:'long', day:'numeric'}).replace(',', '')});
     if (off && !has) return {en: 'Closed. Back ' + on(off).en, es: 'Cerrado. Regresamos ' + on(off).es};
@@ -737,7 +739,7 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", revie
     /* until there are any hours, the line is a link to call */
     put('[data-hours-en]', now ? now.en : own.en || (digits ? ask("Call for today's hours") : 'Hours vary. Ask at the window.'));
     put('[data-hours-es]', now ? now.es : own.es || (digits ? ask('Llama para el horario de hoy') : 'El horario varía. Pregunta en la ventanilla.'));
-    const any = week().some(Boolean), name = (d, l) => day(d, l, {weekday:'short'}).replace('.', ''), cap = v => v[0].toUpperCase() + v.slice(1);
+    const any = week().some(Boolean), name = (d, l) => day(d, l).slice(0, 3), cap = v => v[0].toUpperCase() + v.slice(1);
     const lines = any ? runs().map(([a, b, s]) => { const all = a === 1 && b === 0;
       const d = l => all ? (l === 'es' ? 'Todos los días' : 'Every day') : cap(name(a, l)) + (a === b ? '' : (l === 'es' ? ' a ' : ' to ') + name(b, l));
       return bi(d('en') + ': ' + (s ? clock(s.o, 'en') + ' to ' + clock(s.c, 'en') : 'closed'), d('es') + ': ' + (s ? clock(s.o, 'es') + ' a ' + clock(s.c, 'es') : 'cerrado')); }) : [];
