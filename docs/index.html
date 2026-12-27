@@ -78,13 +78,26 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .ph{display:block; width:100%; height:auto; object-fit:cover; background:#dbe3f4; filter:saturate(1.08) contrast(1.04)}
 
 
+/* Dish photos sit on a blue and white plate. A dish without a photo gets the plate with the painted flower. */
+.plate{display:block; width:76px; height:76px; border:3px solid #fff; border-radius:50%; box-shadow:0 0 0 1.5px var(--cob); object-fit:cover; background:#f6f8fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Ccircle cx='23' cy='23' r='20.6' fill='none' stroke='%231f3f99' stroke-width='1.7' stroke-linecap='round' stroke-dasharray='.01 5.383'/%3E%3Cg fill='%23f0b323'%3E%3Cpath d='M23 11c2.4 3.6 2.4 7.4 0 12-2.4-4.6-2.4-8.4 0-12z' transform='rotate(45 23 23)'/%3E%3Cpath d='M23 11c2.4 3.6 2.4 7.4 0 12-2.4-4.6-2.4-8.4 0-12z' transform='rotate(135 23 23)'/%3E%3Cpath d='M23 11c2.4 3.6 2.4 7.4 0 12-2.4-4.6-2.4-8.4 0-12z' transform='rotate(225 23 23)'/%3E%3Cpath d='M23 11c2.4 3.6 2.4 7.4 0 12-2.4-4.6-2.4-8.4 0-12z' transform='rotate(315 23 23)'/%3E%3C/g%3E%3Cg fill='%231f3f99'%3E%3Cpath d='M23 5.5c4.4 6.4 4.4 11.4 0 17.5-4.4-6.1-4.4-11.1 0-17.5z'/%3E%3Cpath d='M23 5.5c4.4 6.4 4.4 11.4 0 17.5-4.4-6.1-4.4-11.1 0-17.5z' transform='rotate(90 23 23)'/%3E%3Cpath d='M23 5.5c4.4 6.4 4.4 11.4 0 17.5-4.4-6.1-4.4-11.1 0-17.5z' transform='rotate(180 23 23)'/%3E%3Cpath d='M23 5.5c4.4 6.4 4.4 11.4 0 17.5-4.4-6.1-4.4-11.1 0-17.5z' transform='rotate(270 23 23)'/%3E%3C/g%3E%3Ccircle cx='23' cy='23' r='3' fill='%23f0b323'/%3E%3C/svg%3E") center/90% no-repeat}
+.three{list-style:none; padding:0; margin:10px 0 6px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; text-align:center}
+.three a{display:block; text-decoration:none; font-size:clamp(14.5px, 4.1vw, 18px); line-height:1.25; font-weight:700; color:var(--cob)}
+.three .rim{display:block; max-width:158px; margin:0 auto 10px; padding:12.5%; border-radius:50%; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='60' fill='%231f3f99'/%3E%3Cg fill='none' stroke-linecap='round' stroke-dasharray='.01 16.485'%3E%3Ccircle cx='60' cy='60' r='52.5' stroke='%23f6f8fc' stroke-width='7.6'/%3E%3Ccircle cx='60' cy='60' r='52.5' stroke='%231f3f99' stroke-width='4.6'/%3E%3Ccircle cx='60' cy='60' r='52.5' stroke='%23f0b323' stroke-width='2.6'/%3E%3C/g%3E%3Ccircle cx='60' cy='60' r='46.5' fill='%23f6f8fc'/%3E%3C/svg%3E") center/100% no-repeat}
+.three .plate{width:100%; height:auto; aspect-ratio:1; border:0; box-shadow:none}
+.three .t{display:block; font-family:"DM Serif Display", Georgia, serif; font-weight:400; color:var(--ink)}
+.three a:hover .t{text-decoration:underline}
+
+
 /* ---------- shared menu markup (rendered by script, styled per design) ---------- */
 .menu{list-style:none; padding:0; display:grid; gap:0}
-.mi{display:grid; grid-template-columns:1fr auto; gap:4px 14px; align-items:baseline; padding:12px 0}
+.mi{display:grid; grid-template-columns:1fr auto; gap:2px 14px; align-items:end; padding:12px 0}
 .mi-n{font-weight:700}
-.mi-x{display:block; font-weight:400; font-size:.88em; opacity:.78; margin-top:2px}
+.mi-x{grid-column:1/-1; align-self:start; font-size:15.5px; line-height:1.4; opacity:.82}
+.mi.pic{grid-template-columns:76px 1fr auto}
+.mi.pic .plate{grid-row:1/3}
+.mi.pic .mi-x{grid-column:2/-1}
 .mi-p{font-variant-numeric:tabular-nums; font-weight:700; white-space:nowrap}
-.mi-p small{font-weight:500; opacity:.7; font-size:.78em; margin-left:3px}
+.mi-p small{font-weight:500; font-size:.78em; margin-left:4px}
 .chips{display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0}
 .chips li{padding:6px 12px; border-radius:999px; font-weight:600; font-size:14px; border:1.5px solid currentColor}
 .blist{list-style:none; padding:0; display:grid; gap:6px}
@@ -141,15 +154,18 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .o3-menu{background:#fff; border-block:1.5px solid var(--cob); scroll-margin-top:56px}
 .o3-menu .wrap{padding-block:64px}
 .o3-menu h2{font-size:clamp(36px, 5vw, 56px); text-align:center}
-.o3-menu .sub{text-align:center; color:var(--mut); margin-top:8px}
-.o3-menu .cols{display:grid; grid-template-columns:1fr 1fr; gap:0 48px; margin-top:28px}
+.o3-menu .sub{text-align:center; color:var(--mut); margin:8px auto 0; font-size:17px; max-width:62ch; text-wrap:balance}
+.o3-menu .carnes{margin-top:16px}
+.o3-menu .chips{justify-content:center; color:var(--cob)}
+.o3-menu .chips li{background:var(--paper)}
+.o3-menu .cols{display:grid; grid-template-columns:1fr 1fr; gap:0 48px; align-items:start; margin-top:28px}
 .o3-menu .mi{border-bottom:1px dotted #b9c6e6}
-.o3-menu .mi-n{font-family:"DM Serif Display", Georgia, serif; font-weight:400; font-size:21px}
-.o3-menu .mi-p{color:var(--cob); font-size:19px}
-.o3-menu .extras{display:grid; grid-template-columns:repeat(2,1fr); gap:20px; margin-top:40px}
+.o3-menu .mi-n{font-family:"DM Serif Display", Georgia, serif; font-weight:400; font-size:21px; line-height:1.2; text-wrap:balance}
+.o3-menu .mi-p{color:var(--cob); font-size:19px; line-height:1.3}
+.o3-menu .extras{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:40px}
 .o3-menu .ex{border:1.5px solid var(--cob); padding:20px; border-radius:4px; background:var(--paper)}
 .o3-menu .ex h3{font-family:"DM Serif Display", Georgia, serif; font-weight:400; font-size:24px; color:var(--cob)}
-.o3-menu .ex .chips{margin-top:10px} .o3-menu .ex .chips li{font-size:13px; padding:4px 10px}
+.o3-menu .ex .mi:last-child{border-bottom:0; padding-bottom:0}
 .o3-menu .ex .blist{margin-top:10px}
 .o3-menu .ex p{color:var(--mut); margin-top:8px; font-size:15px}
 .o3-band{background:var(--cob); color:#fff}
@@ -319,6 +335,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   <section class="wrap o3-story">
     <div>
       <h2 class="disp"><span class="en">Our table</span><span class="es">Nuestra mesa</span></h2>
+        <ul class="three" data-three></ul>
       <div class="body">
         <p><span class="en">Every family has a dish it's known for. Ours is birria: beef cooked low and slow with dried chiles until it falls apart, served three ways. In crispy quesabirria tacos with consomé. Pressed into a pizza birria cut into slices. And ladled over noodles as ramen birria.</span><span class="es">Toda familia tiene un platillo por el que la conocen. El nuestro es la birria: res cocida a fuego lento con chiles secos hasta que se deshace, servida de tres formas. En tacos de quesabirria con consomé. Prensada en una pizza birria en rebanadas. Y sobre fideos como ramen birria.</span></p>
         <p><span class="en">The name Vivero de Rosas means "rose nursery." A nursery is where things are raised carefully by hand. So is a kitchen.</span><span class="es">Vivero de Rosas: un vivero es donde las plantas se crían con cuidado y a mano. Una cocina también.</span></p>
@@ -342,12 +359,12 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   <section class="o3-menu" id="menu">
     <div class="wrap">
       <h2 class="disp"><span class="en">The menu</span><span class="es">El menú</span></h2>
-      <p class="sub"><span class="en">Prices as posted at the truck. Any carne on tacos, tortas, burritos, sopes and gorditas.</span><span class="es">Precios como están en la troca. Cualquier carne en tacos, tortas, burritos, sopes y gorditas.</span></p>
+      <p class="sub"><span class="en">Prices as posted at the truck. Pick any carne for tacos, tortas, burritos, sopes and gorditas:</span><span class="es">Precios como están en la troca. Elige cualquier carne para tacos, tortas, burritos, sopes y gorditas:</span></p>
+      <div class="carnes" data-carnes></div>
       <noscript><p class="sub">JavaScript is turned off in this browser, so the menu can't load here. Ask at the window.</p><p class="sub" lang="es">Este navegador tiene JavaScript desactivado y el menú no puede cargar aquí. Pregunta en la ventanilla.</p></noscript>
       <div class="cols" data-menu data-split></div>
       <div class="extras">
         <div class="ex"><h3><span class="en">Lunch combos</span><span class="es">Combos de almuerzo</span></h3><div data-combos></div></div>
-        <div class="ex"><h3>Carnes</h3><div data-carnes></div></div>
         <div class="ex"><h3><span class="en">Breakfast tacos</span><span class="es">Tacos de desayuno</span></h3><div data-breakfast></div><p><span class="en">Flour or corn tortilla.</span><span class="es">Tortilla de harina o de maíz.</span></p></div>
         <div class="ex"><h3><span class="en">To drink</span><span class="es">Para tomar</span></h3><p><span class="en">Agua fresca del día, 100% natural. Ask at the window what we made this morning.</span><span class="es">Agua fresca del día, 100% natural. Pregunta en la ventanilla cuál hicimos hoy.</span></p></div>
       </div>
@@ -455,21 +472,37 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
   /* ---------- render shared menu blocks ---------- */
   const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const bt = (en, es) => bi(esc(en), esc(es || en));
-  function menuHTML(items){
+  /* Dish photos, cut from the printed menu at the truck. The dish name in menu.json picks the file in img/dishes/;
+     accents, plurals and anything in parentheses don't matter. To change a photo, replace its file. */
+  const PHOTOS = {'street taco':'street-taco', 'taco':'taco', 'quesabirria':'quesabirria', 'torta':'torta', 'burrito':'burrito', 'sope':'sopes',
+    'platillo de pollo':'platillo-pollo', 'chicken plate':'platillo-pollo', 'pizza birria':'pizza-birria', 'gordita':'gordita', 'ramen birria':'ramen-birria',
+    'platillo de taco de camaron':'tacos-camaron', 'platillo de taco de camaron con soda':'tacos-camaron', 'shrimp taco plate':'tacos-camaron', 'shrimp taco plate with soda':'tacos-camaron',
+    'platillo de flauta':'flautas', 'flauta plate':'flautas', 'flauta':'flautas'};
+  const dish = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').replace(/s\b/g, '').trim();
+  const photo = m => PHOTOS[dish(m.es)] || PHOTOS[dish(m.en)] || '';
+  const plate = f => f ? '<img class="plate" src="img/dishes/' + f + '.webp" width="216" height="216" alt="" loading="lazy" decoding="async">' : '<span class="plate"></span>';
+  function menuHTML(items, pics){
     return '<ul class="menu">' + items.map(m =>
-      '<li class="mi"><span class="mi-n">' + bt(m.en, m.es) + (m.xen || m.xes ? '<span class="mi-x">' + bt(m.xen, m.xes) + '</span>' : '') + '</span>' +
-      '<span class="mi-p">' + esc(m.p) + (m.u ? '<small>' + bi('each','c/u') + '</small>' : '') + '</span></li>').join('') + '</ul>';
+      '<li class="mi' + (pics ? ' pic">' + plate(photo(m)) : '">') + '<span class="mi-n">' + bt(m.en, m.es) + '</span>' +
+      '<span class="mi-p">' + esc(m.p) + (m.u ? '<small>' + bi('each','c/u') + '</small>' : '') + '</span>' +
+      (m.xen || m.xes ? '<span class="mi-x">' + bt(m.xen || m.xes, m.xes) + '</span>' : '') + '</li>').join('') + '</ul>';
   }
   function renderMenus(){
     document.querySelectorAll('[data-menu]').forEach(el => {
       if (el.hasAttribute('data-split')){
         const half = Math.ceil(MENU.length / 2);
-        el.innerHTML = menuHTML(MENU.slice(0, half)) + menuHTML(MENU.slice(half));
-      } else el.innerHTML = menuHTML(MENU);
+        el.innerHTML = menuHTML(MENU.slice(0, half), true) + menuHTML(MENU.slice(half), true);
+      } else el.innerHTML = menuHTML(MENU, true);
+    });
+    /* the three birria dishes in the story, with today's names and prices */
+    document.querySelectorAll('[data-three]').forEach(el => {
+      const three = ['quesabirria', 'pizza-birria', 'ramen-birria'].map(f => MENU.find(m => photo(m) === f)).filter(Boolean);
+      el.innerHTML = three.map(m => '<li><a href="#menu"><span class="rim">' + plate(photo(m)) + '</span><span class="t">' + bt(m.en, m.es) + '</span> ' + esc(m.p) + '</a></li>').join('');
+      el.hidden = !three.length;
     });
     document.querySelectorAll('[data-combos]').forEach(el => { el.innerHTML = COMBOS.length ? menuHTML(COMBOS) : '<p class="mi-x">' + bi('Coming soon.', 'Muy pronto.') + '</p>' });
     document.querySelectorAll('[data-carnes]').forEach(el => {
-      el.innerHTML = '<ul class="chips">' + CARNES.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul>';
+      el.innerHTML = '<ul class="chips" aria-label="Carnes">' + CARNES.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul>';
     });
     document.querySelectorAll('[data-carnes-count]').forEach(el => { el.textContent = CARNES.length });
     document.querySelectorAll('[data-breakfast]').forEach(el => {
