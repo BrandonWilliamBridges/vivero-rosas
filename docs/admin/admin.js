@@ -166,8 +166,8 @@
       (priced ? '<label>Description (English)<input data-f="xen" value="' + esc(m.xen) + '"></label>' +
                 '<label>Description (Spanish)<input data-f="xes" value="' + esc(m.xes) + '"></label>' : '') +
       '<div class="row">' +
-      (priced ? '<label class="price">Price<input data-f="p" value="' + esc(m.p) + '" placeholder="$12"></label>' +
-                (kind === 'menu' ? '<label class="ck"><input type="checkbox" data-f="u"' + (m.u ? ' checked' : '') + '> each</label>' : '') : '') +
+      '<label class="price">Price' + (priced ? '' : ' (optional)') + '<input data-f="p" value="' + esc(m.p) + '"' + (priced ? ' placeholder="$12"' : '') + '></label>' +
+      (kind === 'menu' ? '<label class="ck"><input type="checkbox" data-f="u"' + (m.u ? ' checked' : '') + '> each</label>' : '') +
       '<span class="sp"></span>' +
       '<button class="btn ic" data-act="up" title="Move up" aria-label="Move ' + name + ' up">↑</button>' +
       '<button class="btn ic" data-act="down" title="Move down" aria-label="Move ' + name + ' down">↓</button>' +
@@ -253,14 +253,16 @@
   /* what gets saved: trimmed, a plain number as a price (2.5 becomes $2.50), Spanish filled in from English. Anything this editor does not know about stays as it was. */
   function neat(d){
     const clean = v => String(v == null ? '' : v).trim(), today = new Date().toLocaleDateString('en-CA'); /* like 2027-01-04 */
+    const price = v => clean(v).replace(/^\d+(\.\d\d?)?$/, '$$$&').replace(/^\$\d+\.\d$/, '$&0');
     const item = m => { const o = Object.assign({}, m, {en: clean(m.en), es: clean(m.es) || clean(m.en)});
-      if ('p' in m){ o.xen = clean(m.xen); o.xes = clean(m.xes) || clean(m.xen); o.p = clean(m.p).replace(/^\d+(\.\d\d?)?$/, '$$$&').replace(/^\$\d+\.\d$/, '$&0'); if (!m.u) delete o.u; }
+      if ('p' in m){ o.xen = clean(m.xen); o.xes = clean(m.xes) || clean(m.xen); o.p = price(m.p); if (!m.u) delete o.u; }
       return o; };
+    const bfast = m => { const o = Object.assign({}, m, {en: clean(m.en), es: clean(m.es) || clean(m.en), p: price(m.p)}); if (!o.p) delete o.p; return o; }; /* no price: only the name shows */
     const link = v => clean(v).replace(/^(?!https?:)(?=[\w-]+(\.[\w-]+)+\/)/i, 'https://');
     const i = d.info, ph = clean(i.phone).replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''), week = {};
     Object.keys(DAYS).forEach(k => { if (i.week[k]) week[k] = i.week[k] });
     return Object.assign({}, d, {
-      menu: d.menu.map(item), combos: d.combos.map(item), carnes: d.carnes.map(clean).filter(Boolean), breakfast: d.breakfast.map(item),
+      menu: d.menu.map(item), combos: d.combos.map(item), carnes: d.carnes.map(clean).filter(Boolean), breakfast: d.breakfast.map(bfast),
       catering: Object.assign({}, d.catering, {note_en: clean(d.catering.note_en), note_es: clean(d.catering.note_es), items: d.catering.items.map(item)}),
       info: Object.assign({}, i, {phone: ph.length === 10 ? ph.slice(0,3) + '-' + ph.slice(3,6) + '-' + ph.slice(6) : clean(i.phone), hours_en: clean(i.hours_en), hours_es: clean(i.hours_es),
         week, back: clean(i.back) > today ? clean(i.back) : '', maps: link(i.maps), review: link(i.review),

@@ -116,6 +116,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .blist{list-style:none; padding:0; display:grid; gap:6px}
 .blist li{display:flex; gap:10px; align-items:baseline}
 .blist li::before{content:"·"; font-weight:900}
+.blist b{margin-left:auto; color:var(--cob)}
 
 
 [data-catering]{margin-top:16px}
@@ -812,7 +813,7 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", revie
     });
     document.querySelectorAll('[data-carnes-count]').forEach(el => { el.textContent = CARNES.length });
     document.querySelectorAll('[data-breakfast]').forEach(el => {
-      el.innerHTML = '<ul class="blist">' + BREAKFAST.map(b => '<li>' + bt(b.en, b.es) + '</li>').join('') + '</ul>';
+      el.innerHTML = '<ul class="blist">' + BREAKFAST.map(b => '<li>' + bt(b.en, b.es) + (b.p ? '<b>' + esc(b.p) + '</b>' : '') + '</li>').join('') + '</ul>';
     });
     document.querySelectorAll('[data-catering]').forEach(el => {
       const c = CATERING || {};
@@ -873,7 +874,7 @@ let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", maps:"", revie
         {"@type":"MenuSection", name:"Tacos & Plates", hasMenuItem: MENU.map(item)},
         {"@type":"MenuSection", name:"Lunch Combos", hasMenuItem: COMBOS.map(item)},
         {"@type":"MenuSection", name:"Carnes (meats)", description: CARNES.join(', ')},
-        {"@type":"MenuSection", name:"Breakfast Tacos", description: BREAKFAST.map(b => b.en).join(', ') + '. Flour or corn tortilla.'},
+        {"@type":"MenuSection", name:"Breakfast Tacos", description: BREAKFAST.map(b => b.en).join(', ') + '. Flour or corn tortilla.', hasMenuItem: BREAKFAST.some(b => b.p) ? BREAKFAST.filter(b => b.p).map(item) : undefined},
         {"@type":"MenuSection", name:"Drinks", description:"Agua fresca del día, 100% natural"}
       ].concat(CATERING && CATERING.items && CATERING.items.length ? [{"@type":"MenuSection", name:"Catering", hasMenuItem: CATERING.items.map(item)}] : []);
       ld.textContent = JSON.stringify(j, null, 2);
