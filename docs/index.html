@@ -1,31 +1,44 @@
 <!doctype html>
+<!-- The page at es/ is made from this one. After any change here, run: python3 tools/make-es.py -->
 <html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vivero de Rosas · Taco truck in Cypress, TX</title>
+<title data-es="Vivero de Rosas · Taquería y birria en Cypress, Texas">Vivero de Rosas · Taco truck &amp; birria tacos in Cypress, TX</title>
 <script>
-/* Pick the language before anything is drawn: the saved choice, else the phone's language. */
+/* Pick the language before anything is drawn: the saved choice, else the phone's language. The page at es/ is always in Spanish. */
 (function(d, l){
+  if (d.dataset.base) return;
   try{ l = localStorage.getItem('vr-lang') }catch(e){}
   if (l !== 'en' && l !== 'es') l = /^es/i.test(navigator.language || '') ? 'es' : 'en';
   d.lang = d.dataset.lang = l;
 })(document.documentElement);
 </script>
-<meta name="description" content="Vivero de Rosas is a family-owned taco truck at 13925 Cypress North Houston Rd, Cypress, TX 77429. Handmade tortillas, quesabirria, pizza birria, tortas, sopes, breakfast tacos and catering (taquizas y cazuelas). Free delivery on orders over $40.">
+<!-- data-es holds the Spanish for es/ -->
+<meta name="description" content="Family-owned taco truck at 13925 Cypress North Houston Rd. Quesabirria, pizza birria, birria ramen, breakfast tacos, handmade corn tortillas and taco catering." data-es="Troca de tacos familiar en 13925 Cypress North Houston Rd. Quesabirria, pizza birria, ramen birria, gorditas, tripa, tacos de desayuno, tortillas a mano y taquizas.">
+<link rel="canonical" href="https://viveroderosas.com/" data-es="https://viveroderosas.com/es/">
+<link rel="alternate" hreflang="en" href="https://viveroderosas.com/">
+<link rel="alternate" hreflang="es" href="https://viveroderosas.com/es/">
+<link rel="alternate" hreflang="x-default" href="https://viveroderosas.com/">
 <meta name="keywords" content="Vivero de Rosas, taco truck Cypress TX, tacos Cypress Texas, quesabirria Cypress, birria Houston, taquiza Cypress, catering tacos Houston, breakfast tacos Cypress North Houston Rd">
-<meta property="og:type" content="restaurant.restaurant">
-<meta property="og:title" content="Vivero de Rosas · Family-owned taco truck in Cypress, TX">
-<meta property="og:description" content="Handmade tortillas, slow-cooked birria, tortas, sopes and breakfast tacos. Taquizas y cazuelas for any event. 13925 Cypress North Houston Rd.">
-<meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="es_MX">
 <meta name="geo.region" content="US-TX">
 <meta name="geo.placename" content="Cypress, Texas">
-<meta name="geo.position" content="29.9341;-95.6421">
-<meta property="og:image" content="https://viveroderosas.com/img/family.jpg">
-<meta property="og:url" content="https://viveroderosas.com/">
-<link rel="canonical" href="https://viveroderosas.com/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23f0b323'%3E%3Cellipse cx='12' cy='5' rx='3' ry='4.5'/%3E%3Cellipse cx='12' cy='19' rx='3' ry='4.5'/%3E%3Cellipse cx='5' cy='12' rx='4.5' ry='3'/%3E%3Cellipse cx='19' cy='12' rx='4.5' ry='3'/%3E%3Cellipse cx='7' cy='7' rx='3' ry='4.5' transform='rotate(-45 7 7)'/%3E%3Cellipse cx='17' cy='17' rx='3' ry='4.5' transform='rotate(-45 17 17)'/%3E%3Cellipse cx='17' cy='7' rx='3' ry='4.5' transform='rotate(45 17 7)'/%3E%3Cellipse cx='7' cy='17' rx='3' ry='4.5' transform='rotate(45 7 17)'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='3.2' fill='%231f3f99'/%3E%3C/svg%3E">
+<meta name="geo.position" content="29.94707;-95.63332">
+<meta property="og:type" content="restaurant.restaurant">
+<meta property="og:site_name" content="Vivero de Rosas">
+<meta property="og:title" content="Vivero de Rosas · Family-owned taco truck in Cypress, TX" data-es="Vivero de Rosas · Taquería familiar en Cypress, Texas">
+<meta property="og:description" content="Quesabirria, pizza birria, birria ramen, breakfast tacos and handmade corn tortillas. Look for the black truck with the daisies at 13925 Cypress North Houston Rd." data-es="Quesabirria, pizza birria, ramen birria, tacos de desayuno y tortillas de maíz a mano. Busca la troca negra con las flores en 13925 Cypress North Houston Rd.">
+<meta property="og:locale" content="en_US" data-es="es_MX">
+<meta property="og:locale:alternate" content="es_MX" data-es="en_US">
+<meta property="og:url" content="https://viveroderosas.com/" data-es="https://viveroderosas.com/es/">
+<meta property="og:image" content="https://viveroderosas.com/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The black Vivero de Rosas taco truck with a yellow daisy and a pink daisy on its side" data-es="La troca negra de Vivero de Rosas, con una flor amarilla y una flor rosa a un lado">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" href="fonts/dm-serif-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -71,8 +84,8 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .brand svg{width:22px; height:22px}
 .tools{display:flex; gap:8px; align-items:center; margin-left:auto}
 .seg{display:inline-flex; border:1px solid var(--sh-line); border-radius:999px; padding:2px}
-.seg button{border:0; background:transparent; color:var(--sh-mut); padding:5px 11px; border-radius:999px; font-size:13px; font-weight:600; letter-spacing:.04em}
-.seg button[aria-pressed="true"]{background:var(--sh-fg); color:var(--sh-bg)}
+.seg a{color:var(--sh-mut); padding:5px 11px; border-radius:999px; font-size:13px; font-weight:600; letter-spacing:.04em; text-decoration:none}
+:root[data-lang="en"] .seg [data-lang="en"], :root[data-lang="es"] .seg [data-lang="es"]{background:var(--sh-fg); color:var(--sh-bg)}
 
 
 /* ---------- photos ---------- */
@@ -257,7 +270,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   .bar .wrap{gap:8px}
   .brand{letter-spacing:0}
   .navlink{padding-inline:10px}
-  .seg button{padding-inline:9px}
+  .seg a{padding-inline:9px}
 }
 @media (max-width: 350px){ .brand svg{display:none} }
 </style>
@@ -268,13 +281,17 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   "@graph": [
     {
       "@type": "Restaurant",
-      "@id": "#vivero-de-rosas",
+      "@id": "https://viveroderosas.com/#vivero-de-rosas",
       "name": "Vivero de Rosas",
+      "url": "https://viveroderosas.com/",
+      "image": ["https://viveroderosas.com/img/truck.jpg", "https://viveroderosas.com/img/window.jpg", "https://viveroderosas.com/img/family.jpg"],
       "alternateName": ["Vivero de Rosas Taco Truck", "Taquería Vivero de Rosas"],
       "description": "Family-owned taco truck in Cypress, Texas serving handmade tortillas, quesabirria, pizza birria, ramen birria, tortas, sopes, gorditas, flautas and breakfast tacos. Catering (taquizas y cazuelas) for any event. Free delivery on orders over $40.",
       "servesCuisine": ["Mexican", "Tacos", "Birria", "Tex-Mex"],
       "priceRange": "$",
       "address": {"@type": "PostalAddress", "streetAddress": "13925 Cypress North Houston Rd", "addressLocality": "Cypress", "addressRegion": "TX", "postalCode": "77429", "addressCountry": "US"},
+      "geo": {"@type": "GeoCoordinates", "latitude": 29.94707, "longitude": -95.63332},
+      "hasMap": "https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429",
       "areaServed": ["Cypress TX", "Northwest Houston TX", "Jersey Village TX", "Harris County TX"],
       "paymentAccepted": "Cash, Visa, Mastercard, American Express, Discover, UnionPay, contactless",
       "currenciesAccepted": "USD",
@@ -283,6 +300,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
       "hasMenu": {
         "@type": "Menu",
         "name": "Vivero de Rosas Menu",
+        "url": "https://viveroderosas.com/#menu",
         "inLanguage": ["es", "en"],
         "hasMenuSection": [
           {"@type": "MenuSection", "name": "Tacos & Plates", "hasMenuItem": [
@@ -335,10 +353,10 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
     <div class="tools">
       <a class="navlink wide" href="#menu"><span class="en">Menu</span><span class="es">Menú</span></a>
       <a class="navlink wide" href="#find"><span class="en">Find the truck</span><span class="es">Encuentra la troca</span></a>
-      <a class="navlink" href="#catering">Catering</a>
+      <a class="navlink" href="#catering"><span class="en">Catering</span><span class="es">Taquizas</span></a>
       <div class="seg" role="group" aria-label="Language / Idioma">
-        <button type="button" data-lang="en" aria-pressed="true" aria-label="EN, English" lang="en">EN</button>
-        <button type="button" data-lang="es" aria-pressed="false" aria-label="ES, Español" lang="es">ES</button>
+        <a href="./" data-lang="en" hreflang="en" lang="en" aria-label="EN, English">EN</a>
+        <a href="es/" data-lang="es" hreflang="es" lang="es" aria-label="ES, Español">ES</a>
       </div>
     </div>
   </div>
@@ -398,7 +416,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
       <h2 class="disp"><span class="en">The menu</span><span class="es">El menú</span></h2>
       <p class="sub"><span class="en">Prices as posted at the truck. Pick any carne for tacos, tortas, burritos, sopes and gorditas:</span><span class="es">Precios como están en la troca. Elige cualquier carne para tacos, tortas, burritos, sopes y gorditas:</span></p>
       <div class="carnes" data-carnes></div>
-      <noscript><p class="sub">JavaScript is turned off in this browser, so the menu can't load here. Ask at the window.</p><p class="sub" lang="es">Este navegador tiene JavaScript desactivado y el menú no puede cargar aquí. Pregunta en la ventanilla.</p></noscript>
+      <noscript><p class="sub en">JavaScript is turned off in this browser, so the menu can't load here. Ask at the window.</p><p class="sub es">Este navegador tiene JavaScript desactivado y el menú no puede cargar aquí. Pregunta en la ventanilla.</p></noscript>
       <div class="cols" data-menu data-split></div>
       <div class="extras">
         <div class="ex"><h3><span class="en">Lunch combos</span><span class="es">Combos de almuerzo</span></h3><div data-combos></div></div>
@@ -513,8 +531,9 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
 
 (function(){
   const root = document.documentElement;
+  const BASE = root.dataset.base || ''; /* "../" on es/, which has only the Spanish */
   const store = { set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} } };
-  const bi = (en, es) => '<span class="en">' + en + '</span><span class="es">' + es + '</span>';
+  const bi = (en, es) => (BASE ? '' : '<span class="en">' + en + '</span>') + '<span class="es">' + es + '</span>';
 
   /* ---------- render shared menu blocks ---------- */
   const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -527,7 +546,7 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
     'platillo de flauta':'flautas', 'flauta plate':'flautas', 'flauta':'flautas'};
   const dish = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').replace(/s\b/g, '').trim();
   const photo = m => PHOTOS[dish(m.es)] || PHOTOS[dish(m.en)] || '';
-  const plate = f => f ? '<img class="plate" src="img/dishes/' + f + '.webp" width="216" height="216" alt="" loading="lazy" decoding="async">' : '<span class="plate"></span>';
+  const plate = f => f ? '<img class="plate" src="' + BASE + 'img/dishes/' + f + '.webp" width="216" height="216" alt="" loading="lazy" decoding="async">' : '<span class="plate"></span>';
   function menuHTML(items, pics){
     return '<ul class="menu">' + items.map(m =>
       '<li class="mi' + (pics ? ' pic">' + plate(photo(m)) : '">') + '<span class="mi-n">' + bt(m.en, m.es) + '</span>' +
@@ -628,22 +647,27 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
   }
   renderMenus();
   /* live menu: menu.json is edited from the admin page and committed to the site */
-  fetch('menu.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(d => {
+  fetch(BASE + 'menu.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(d => {
     if (!d || !Array.isArray(d.menu)) return;
     MENU = d.menu; COMBOS = d.combos || []; CARNES = d.carnes || CARNES; BREAKFAST = d.breakfast || BREAKFAST; CATERING = d.catering || CATERING; INFO = d.info || INFO;
     renderMenus();
   }).catch(() => {});
 
   /* ---------- language: chosen at the top of the page, switched here ---------- */
-  const TITLE = {en: document.title, es: 'Vivero de Rosas · Taquería sobre ruedas en Cypress, TX'};
+  const TITLE = {en: document.title, es: document.querySelector('title').dataset.es || document.title};
   function setLang(l){
     root.dataset.lang = l; root.lang = l;
     document.title = TITLE[l];
-    document.querySelectorAll('button[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+    document.querySelectorAll('.seg a').forEach(a => { if (a.dataset.lang === l) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current') });
     document.querySelectorAll('img[data-alt-es]').forEach(i => { i.dataset.altEn = i.dataset.altEn || i.alt; i.alt = l === 'es' ? i.dataset.altEs : i.dataset.altEn; });
   }
   setLang(root.dataset.lang);
-  document.querySelectorAll('button[data-lang]').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); store.set('vr-lang', b.dataset.lang); }));
+  document.querySelectorAll('.seg a').forEach(a => a.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return; /* a new tab or window */
+    const l = a.dataset.lang; store.set('vr-lang', l);
+    if (BASE && l === 'en') return; /* es/ holds only the Spanish: follow the link */
+    e.preventDefault(); setLang(l);
+  }));
 
   /* ---------- phones: the bottom bar shows between the buttons at the top and the contact section ---------- */
   const dock = document.querySelector('.dock');
