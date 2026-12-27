@@ -59,6 +59,7 @@ p,ul,dl{margin:0}
 a{color:inherit}
 button,label.btn{font:inherit; cursor:pointer}
 :focus-visible{outline:3px solid var(--sh-acc); outline-offset:3px}
+.o3-band :focus-visible, .o3-cater :focus-visible{outline-color:var(--yolk)}
 .wrap{max-width:1120px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px))}
 .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 
@@ -146,7 +147,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .o3-facts a{color:var(--cob); text-underline-offset:3px; text-decoration-thickness:1px}
 .o3-frame{padding:14px; border-radius:4px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%231f3f99'/%3E%3Ccircle cx='14' cy='14' r='6' fill='none' stroke='%23f6f8fc' stroke-width='2'/%3E%3Ccircle cx='14' cy='14' r='2' fill='%23f0b323'/%3E%3C/svg%3E"); background-size:28px 28px}
 .o3-frame .ph{aspect-ratio:1}
-.o3-story{padding-block:72px; display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center}
+.o3-story{padding-block:72px; display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:start}
 .o3-story h2{font-size:clamp(36px, 5vw, 56px); line-height:1}
 .o3-story .body{display:grid; gap:16px; font-size:18px; margin-top:18px; max-width:52ch}
 .o3-story .def{border-left:3px solid var(--yolk); padding-left:16px; color:var(--mut); font-size:16px}
