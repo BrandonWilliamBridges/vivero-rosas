@@ -1,9 +1,13 @@
 (function(){
+  /* never run inside another page, where it could be dressed up as something else */
+  if (window.top !== window.self) return document.body.replaceChildren('Open the menu editor on its own page.');
+
   const OWNER = 'BrandonWilliamBridges', REPO = 'vivero-rosas', BRANCH = 'main';
   const MENU_PATH = 'docs/menu.json', STORE_KEY = 'vr-admin';
   const API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/';
   const $ = id => document.getElementById(id);
   let token = null, data = null, dirty = false;
+  let sha = null, base = ''; /* the menu file as last opened or saved: its version at GitHub, and its contents */
 
   /* ---------- small helpers ---------- */
   const enc = new TextEncoder(), dec = new TextDecoder();
@@ -15,20 +19,21 @@
   const msg = (el, text, cls) => { el.textContent = text; el.className = 'msg ' + (cls || ''); };
   const store = {
     get(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY) || 'null') }catch(e){ return null } },
-    set(v){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(v)) }catch(e){} },
+    set(v){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(v)); return true }catch(e){ return false } },
     clear(){ try{ localStorage.removeItem(STORE_KEY) }catch(e){} }
   };
 
   /* ---------- the access key lives only in this browser, encrypted with the admin password ---------- */
+  const ITER = 600000; /* rounds of PBKDF2 for new locks; older locks keep their own number until the next login */
   async function deriveKey(pw, salt, iter){
     const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
     return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations: iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
   }
   async function lock(pw, secret){
-    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 300000;
-    const key = await deriveKey(pw, salt, iter);
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(pw, salt, ITER);
     const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(secret)));
-    return {v:1, iter, salt:b64(salt), iv:b64(iv), ct:b64(ct)};
+    return {v:1, iter: ITER, salt:b64(salt), iv:b64(iv), ct:b64(ct)};
   }
   async function unlock(pw, box){
     const key = await deriveKey(pw, unb64(box.salt), box.iter);
@@ -37,23 +42,36 @@
 
   /* ---------- GitHub contents API ---------- */
   async function gh(path, opts){
-    const r = await fetch(API + path + (opts && opts.method === 'PUT' ? '' : '?ref=' + BRANCH + '&t=' + Date.now()), Object.assign({
-      headers: {'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
-    }, opts || {}));
-    if (r.status === 404) return null;
-    if (!r.ok){ const t = await r.text(); throw new Error('GitHub ' + r.status + ': ' + t.slice(0, 200)); }
+    let r;
+    try{
+      r = await fetch(API + path + (opts ? '' : '?ref=' + BRANCH + '&t=' + Date.now()), Object.assign({
+        headers: {'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'},
+        signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined
+      }, opts || {}));
+    }catch(e){ throw trouble(0) }
+    if (!r.ok) throw trouble(r.status, !!opts, await r.text().catch(() => ''));
     return r.json();
   }
-  async function ghRead(path){ const j = await gh(path); return j ? {sha: j.sha, text: unb64utf8(j.content)} : null; }
-  async function ghWrite(path, text, sha, message){
-    const body = {message, content: b64utf8(text), branch: BRANCH};
-    if (sha) body.sha = sha;
-    const j = await gh(path, {method:'PUT', body: JSON.stringify(body)});
-    return j.content.sha;
+  /* GitHub's answers in plain words */
+  function trouble(status, writing, text){
+    return Object.assign(new Error(
+      !status ? 'GitHub did not answer. Check your internet connection and try again.' :
+      status === 401 ? 'GitHub does not accept this access key. It may have expired. Set this device up again with a new key.' :
+      /rate limit/i.test(text) ? 'GitHub is asking for a pause. Wait a few minutes and try again.' :
+      writing && (status === 403 || status === 404) ? 'This access key can open the menu but not change it. It needs the permission "Contents: Read and write".' :
+      status === 404 ? 'GitHub cannot find the menu file, so there is nothing to edit.' :
+      status === 409 ? 'Someone else is saving at the same moment. Try again.' :
+      status >= 500 ? 'GitHub is having a problem. Try again in a few minutes.' :
+      'GitHub answered with an error (' + status + '): ' + text.slice(0, 200)), {status});
   }
-  async function keyWorks(tok){
-    const r = await fetch('https://api.github.com/repos/' + OWNER + '/' + REPO, {headers:{'Authorization':'Bearer ' + tok, 'Accept':'application/vnd.github+json'}});
-    return r.ok;
+  async function readMenu(){
+    const f = await gh(MENU_PATH);
+    try{ return {sha: f.sha, data: shape(JSON.parse(unb64utf8(f.content)))} }
+    catch(e){ throw new Error('The menu file is damaged and cannot be opened here. Someone has to repair docs/menu.json on GitHub first.') }
+  }
+  async function writeMenu(d, from){
+    const j = await gh(MENU_PATH, {method:'PUT', body: JSON.stringify({message:'Menu update from admin', content: b64utf8(JSON.stringify(d, null, 2) + '\n'), branch: BRANCH, sha: from})});
+    return j.content.sha;
   }
 
   /* ---------- boot: set up this device, or log in ---------- */
@@ -63,56 +81,70 @@
     if (box) setTimeout(() => $('liPw').focus(), 50);
   }
 
-  $('suBtn').addEventListener('click', async () => {
+  $('setupForm').addEventListener('submit', async e => {
+    e.preventDefault();
     const tok = $('suToken').value.trim(), pw = $('suPw').value, pw2 = $('suPw2').value, m = $('suMsg');
-    if (!tok.startsWith('github_pat_') && !tok.startsWith('ghp_')) return msg(m, 'That does not look like a GitHub access key.', 'err');
+    if (tok.startsWith('ghp_')) return msg(m, 'This is the older kind of key, which opens everything in the account. Make a fine-grained key instead: the steps are below.', 'err');
+    if (!tok.startsWith('github_pat_')) return msg(m, 'That does not look like a GitHub access key. It starts with github_pat_.', 'err');
     if (pw.length < 8) return msg(m, 'Use a password of at least 8 characters.', 'err');
     if (pw !== pw2) return msg(m, 'The passwords do not match.', 'err');
     $('suBtn').disabled = true; msg(m, 'Checking the key with GitHub…');
     try{
-      if (!(await keyWorks(tok))) throw new Error('GitHub rejected the key, or it has no access to the vivero-rosas repository.');
-      store.set(await lock(pw, tok));
       token = tok;
-      msg(m, 'Saved on this device. Opening the editor…', 'ok');
       await openEditor();
-    }catch(e){ msg(m, e.message, 'err'); $('suBtn').disabled = false; }
+      if (!store.set(await lock(pw, tok))) $('saveSt').textContent = 'This browser did not keep the key. Next time you will have to paste it again.';
+      $('setupForm').reset(); msg(m, ''); /* nothing secret stays in the page */
+    }catch(e){ token = null; msg(m, e.message, 'err'); }
+    $('suBtn').disabled = false;
   });
 
   $('loginForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const m = $('liMsg'); $('liBtn').disabled = true; msg(m, 'Checking…');
+    const box = store.get(), pw = $('liPw').value, m = $('liMsg'); if (!box) return boot();
+    $('liBtn').disabled = true; msg(m, 'Checking…');
     try{
-      token = await unlock($('liPw').value, store.get());
-      if (!(await keyWorks(token))) throw new Error('The password is right, but GitHub rejected the saved access key. It may have expired: set this device up again with a new key.');
+      token = await unlock(pw, box);
       await openEditor();
+      if (box.iter < ITER) store.set(await lock(pw, token));
+      $('loginForm').reset(); msg(m, '');
     }catch(e){
       token = null;
       msg(m, e.name === 'OperationError' ? 'Wrong password.' : e.message, 'err');
-      $('liBtn').disabled = false;
     }
+    $('liBtn').disabled = false;
   });
   $('resetBtn').addEventListener('click', () => {
     if (!confirm('This forgets the access key saved on this device. You will need to paste the key again. Continue?')) return;
     store.clear(); token = null; boot();
   });
 
-  $('logoutBtn').addEventListener('click', () => { token = null; location.reload(); });
-  $('pwBtn').addEventListener('click', async () => {
-    const pw = prompt('New admin password for this device (at least 8 characters):'); if (!pw) return;
-    if (pw.length < 8) return alert('Use at least 8 characters.');
-    const pw2 = prompt('Repeat the new password:'); if (pw2 !== pw) return alert('The passwords do not match.');
-    store.set(await lock(pw, token));
-    alert('Password changed on this device.');
+  $('logoutBtn').addEventListener('click', () => {
+    if (dirty && !confirm('Log out and throw away your unsaved changes?')) return;
+    dirty = false; token = null; location.reload();
+  });
+  $('pwBtn').addEventListener('click', () => { $('pwForm').reset(); msg($('pwMsg'), ''); $('pwDlg').showModal(); });
+  $('pwCancel').addEventListener('click', () => $('pwDlg').close());
+  $('pwForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pw = $('pwNew').value, m = $('pwMsg');
+    if (pw.length < 8) return msg(m, 'Use at least 8 characters.', 'err');
+    if (pw !== $('pwNew2').value) return msg(m, 'The passwords do not match.', 'err');
+    if (!store.set(await lock(pw, token))) return msg(m, 'This browser does not let the page save it. The password has not changed.', 'err');
+    $('pwForm').reset(); $('pwDlg').close(); $('saveSt').textContent = 'Password changed on this device.';
   });
 
   /* ---------- editor ---------- */
+  /* every part is there, even in an older or hand-made file */
+  function shape(d){
+    if (!Array.isArray(d.menu)) throw new Error('no menu');
+    ['combos','carnes','breakfast'].forEach(k => { d[k] = d[k] || [] });
+    d.catering = Object.assign({note_en:'', note_es:''}, d.catering); d.catering.items = d.catering.items || [];
+    d.info = Object.assign({}, d.info);
+    return d;
+  }
   async function openEditor(){
-    const f = await ghRead(MENU_PATH);
-    data = f ? JSON.parse(f.text) : {menu:[], combos:[], carnes:[], breakfast:[], catering:{note_en:'', note_es:'', items:[]}};
-    data.combos = data.combos || []; data.carnes = data.carnes || []; data.breakfast = data.breakfast || [];
-    data.catering = data.catering || {note_en:'', note_es:'', items:[]}; data.catering.items = data.catering.items || [];
-    data.info = data.info || {phone:'', hours_en:'', hours_es:''};
-    ['instagram','facebook','tiktok','doordash'].forEach(k => { if (data.info[k] == null) data.info[k] = ''; });
+    const f = await readMenu();
+    data = f.data; sha = f.sha; base = JSON.stringify(neat(data));
     $('setup').hidden = true; $('login').hidden = true;
     $('editor').hidden = false; $('savebar').hidden = false; $('logoutBtn').hidden = false; $('pwBtn').hidden = false;
     render(); setDirty(false);
@@ -125,7 +157,7 @@
   }
 
   function itemCard(list, i, kind){
-    const m = list[i], priced = kind !== 'breakfast';
+    const m = list[i], priced = kind !== 'breakfast', name = esc(m.en || 'item ' + (i + 1));
     return '<div class="card item" data-kind="' + kind + '" data-i="' + i + '">' +
       '<span class="n full">' + (i + 1) + '</span>' +
       '<label>Name (English)<input data-f="en" value="' + esc(m.en) + '"></label>' +
@@ -136,13 +168,16 @@
       (priced ? '<label class="price">Price<input data-f="p" value="' + esc(m.p) + '" placeholder="$12"></label>' +
                 (kind === 'menu' ? '<label class="ck"><input type="checkbox" data-f="u"' + (m.u ? ' checked' : '') + '> each</label>' : '') : '') +
       '<span class="sp"></span>' +
-      '<button class="btn ic" data-act="up" title="Move up" aria-label="Move up">↑</button>' +
-      '<button class="btn ic" data-act="down" title="Move down" aria-label="Move down">↓</button>' +
-      '<button class="btn ic" data-act="del" title="Delete" aria-label="Delete">✕</button>' +
+      '<button class="btn ic" data-act="up" title="Move up" aria-label="Move ' + name + ' up">↑</button>' +
+      '<button class="btn ic" data-act="down" title="Move down" aria-label="Move ' + name + ' down">↓</button>' +
+      '<button class="btn ic" data-act="del" title="Delete" aria-label="Delete ' + name + '">✕</button>' +
       '</div></div>';
   }
   const lists = { menu: () => data.menu, combos: () => data.combos, breakfast: () => data.breakfast, catering: () => data.catering.items };
   const holders = { menu: 'menuList', combos: 'combosList', breakfast: 'breakfastList', catering: 'cateringList' };
+  /* plain fields: the box on the page, and where its text is kept */
+  const FIELDS = { catEn: ['catering','note_en'], catEs: ['catering','note_es'], infoPhone: ['info','phone'], infoHoursEn: ['info','hours_en'], infoHoursEs: ['info','hours_es'],
+    infoInstagram: ['info','instagram'], infoFacebook: ['info','facebook'], infoTiktok: ['info','tiktok'], infoDoordash: ['info','doordash'] };
 
   function render(){
     Object.keys(lists).forEach(k => {
@@ -150,15 +185,7 @@
       $(holders[k]).innerHTML = l.length ? l.map((_, i) => itemCard(l, i, k)).join('') : '<p class="hint" style="margin-top:10px">Nothing here yet.</p>';
     });
     $('carnesList').innerHTML = data.carnes.map((c, i) => '<span class="chip">' + esc(c) + '<button data-carne="' + i + '" title="Remove" aria-label="Remove ' + esc(c) + '">×</button></span>').join('') || '<p class="hint">No carnes listed.</p>';
-    $('catEn').value = data.catering.note_en || '';
-    $('catEs').value = data.catering.note_es || '';
-    $('infoPhone').value = data.info.phone || '';
-    $('infoHoursEn').value = data.info.hours_en || '';
-    $('infoHoursEs').value = data.info.hours_es || '';
-    $('infoInstagram').value = data.info.instagram || '';
-    $('infoFacebook').value = data.info.facebook || '';
-    $('infoTiktok').value = data.info.tiktok || '';
-    $('infoDoordash').value = data.info.doordash || '';
+    Object.keys(FIELDS).forEach(id => { const [part, k] = FIELDS[id]; $(id).value = data[part][k] || ''; });
   }
 
   document.addEventListener('input', e => {
@@ -169,13 +196,7 @@
       if (f === 'u') m.u = e.target.checked; else m[f] = e.target.value;
       setDirty(true); return;
     }
-    if (e.target.id === 'catEn'){ data.catering.note_en = e.target.value; setDirty(true); }
-    if (e.target.id === 'catEs'){ data.catering.note_es = e.target.value; setDirty(true); }
-    if (e.target.id === 'infoPhone'){ data.info.phone = e.target.value; setDirty(true); }
-    if (e.target.id === 'infoHoursEn'){ data.info.hours_en = e.target.value; setDirty(true); }
-    if (e.target.id === 'infoHoursEs'){ data.info.hours_es = e.target.value; setDirty(true); }
-    const soc = {infoInstagram:'instagram', infoFacebook:'facebook', infoTiktok:'tiktok', infoDoordash:'doordash'}[e.target.id];
-    if (soc){ data.info[soc] = e.target.value; setDirty(true); }
+    if (FIELDS[e.target.id]){ const [part, k] = FIELDS[e.target.id]; data[part][k] = e.target.value; setDirty(true); return; }
   });
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -187,53 +208,79 @@
       if (last){ last.scrollIntoView({behavior:'smooth', block:'center'}); last.querySelector('input').focus(); }
       return;
     }
-    if (b.dataset.carne !== undefined){ data.carnes.splice(+b.dataset.carne, 1); render(); setDirty(true); return; }
+    if (b.dataset.carne !== undefined){ data.carnes.splice(+b.dataset.carne, 1); render(); setDirty(true); $('carneNew').focus(); return; }
     if (b.id === 'carneAdd'){
       const v = $('carneNew').value.trim(); if (!v) return;
       data.carnes.push(v); $('carneNew').value = ''; render(); setDirty(true); return;
     }
     const card = b.closest('.item[data-kind]'); if (!card || !b.dataset.act) return;
-    const l = lists[card.dataset.kind](), i = +card.dataset.i;
-    if (b.dataset.act === 'del'){ if (!confirm('Delete "' + (l[i].en || 'this item') + '"?')) return; l.splice(i, 1); }
-    if (b.dataset.act === 'up' && i > 0) [l[i-1], l[i]] = [l[i], l[i-1]];
-    if (b.dataset.act === 'down' && i < l.length - 1) [l[i+1], l[i]] = [l[i], l[i+1]];
+    const kind = card.dataset.kind, act = b.dataset.act, l = lists[kind](), i = +card.dataset.i;
+    let to = i; /* where the keyboard goes next: with the item that moved, or to the one after a deleted item */
+    if (act === 'del'){ if (!confirm('Delete "' + (l[i].en || 'this item') + '"?')) return; l.splice(i, 1); to = Math.min(i, l.length - 1); }
+    else{ to = i + (act === 'up' ? -1 : 1); if (!l[to]) return; [l[to], l[i]] = [l[i], l[to]]; }
     render(); setDirty(true);
+    ($(holders[kind]).querySelector('[data-i="' + to + '"] [data-act="' + act + '"]') || document.querySelector('[data-add="' + kind + '"]')).focus();
   });
   $('carneNew').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('carneAdd').click(); } });
 
   $('reloadBtn').addEventListener('click', async () => {
     if (dirty && !confirm('Throw away your unsaved changes?')) return;
-    await openEditor();
+    try{ await openEditor(); }catch(e){ $('saveSt').textContent = 'Nothing was thrown away. ' + e.message; }
   });
 
-  $('saveBtn').addEventListener('click', async () => {
-    const problems = [];
-    ['menu','combos','catering'].forEach(k => lists[k]().forEach((m, i) => {
-      if (!String(m.en || '').trim()) problems.push(k + ' item ' + (i + 1) + ' has no English name');
-      if (!String(m.p || '').trim()) problems.push((m.en || k + ' item ' + (i + 1)) + ' has no price');
+  /* what gets saved: trimmed, a plain number as a price (2.5 becomes $2.50), Spanish filled in from English. Anything this editor does not know about stays as it was. */
+  function neat(d){
+    const clean = v => String(v == null ? '' : v).trim();
+    const item = m => { const o = Object.assign({}, m, {en: clean(m.en), es: clean(m.es) || clean(m.en)});
+      if ('p' in m){ o.xen = clean(m.xen); o.xes = clean(m.xes) || clean(m.xen); o.p = clean(m.p).replace(/^\d+(\.\d\d?)?$/, '$$$&').replace(/^\$\d+\.\d$/, '$&0'); if (!m.u) delete o.u; }
+      return o; };
+    const i = d.info, ph = clean(i.phone).replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+    return Object.assign({}, d, {
+      menu: d.menu.map(item), combos: d.combos.map(item), carnes: d.carnes.map(clean).filter(Boolean), breakfast: d.breakfast.map(item),
+      catering: Object.assign({}, d.catering, {note_en: clean(d.catering.note_en), note_es: clean(d.catering.note_es), items: d.catering.items.map(item)}),
+      info: Object.assign({}, i, {phone: ph.length === 10 ? ph.slice(0,3) + '-' + ph.slice(3,6) + '-' + ph.slice(6) : clean(i.phone), hours_en: clean(i.hours_en), hours_es: clean(i.hours_es),
+        instagram: clean(i.instagram), facebook: clean(i.facebook), tiktok: clean(i.tiktok), doordash: clean(i.doordash)})
+    });
+  }
+  function problems(d){
+    const out = [], names = {menu:'Menu item', combos:'Lunch combo', catering:'Catering package', breakfast:'Breakfast taco'}, i = d.info;
+    Object.keys(names).forEach(k => (k === 'catering' ? d.catering.items : d[k]).forEach((m, n) => {
+      if (!m.en) out.push(names[k] + ' ' + (n + 1) + ' has no English name');
+      if (k !== 'breakfast' && !m.p) out.push((m.en || names[k] + ' ' + (n + 1)) + ' has no price');
     }));
-    data.breakfast.forEach((m, i) => { if (!String(m.en || '').trim()) problems.push('breakfast taco ' + (i + 1) + ' has no name'); });
-    const ph = String(data.info.phone || '').replace(/\D/g, '');
-    if (ph && ph.length !== 10) problems.push('the phone number should have 10 digits (area code + number)');
-    if (problems.length) return alert('Please fix before saving:\n\n• ' + problems.join('\n• '));
-    const clean = s => String(s || '').trim();
-    const tidy = m => { const o = {en: clean(m.en), es: clean(m.es) || clean(m.en)}; if ('p' in m){ o.xen = clean(m.xen); o.xes = clean(m.xes) || clean(m.xen); o.p = clean(m.p); if (m.u) o.u = true; } return o; };
-    const out = {
-      menu: data.menu.map(tidy), combos: data.combos.map(tidy),
-      carnes: data.carnes.map(clean).filter(Boolean), breakfast: data.breakfast.map(tidy),
-      catering: {note_en: clean(data.catering.note_en), note_es: clean(data.catering.note_es), items: data.catering.items.map(tidy)},
-      info: {phone: ph ? ph.slice(0,3) + '-' + ph.slice(3,6) + '-' + ph.slice(6) : '', hours_en: clean(data.info.hours_en), hours_es: clean(data.info.hours_es),
-             instagram: clean(data.info.instagram), facebook: clean(data.info.facebook), tiktok: clean(data.info.tiktok), doordash: clean(data.info.doordash)}
-    };
-    $('saveBtn').disabled = true; $('saveSt').textContent = 'Saving…';
+    if (i.phone && !/^\d{3}-\d{3}-\d{4}$/.test(i.phone)) out.push('The phone number should have 10 digits (area code + number)');
+    return out;
+  }
+  /* Someone else saved while this editor was open: part by part, keep the side that changed something. "both" names the parts changed by the two of them; there, this editor wins. */
+  function merge(was, mine, theirs){
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), both = new Set(), out = Object.assign({}, theirs, {info: Object.assign({}, theirs.info)});
+    const part = (o, a, b, c, k, name) => { if (same(b[k], a[k])) return; if (!same(c[k], a[k]) && !same(c[k], b[k])) both.add(name); o[k] = b[k]; };
+    Object.entries({menu:'Menu items', combos:'Lunch combos', carnes:'Carnes', breakfast:'Breakfast tacos', catering:'Catering'}).forEach(([k, name]) => part(out, was, mine, theirs, k, name));
+    Object.keys(mine.info).forEach(k => part(out.info, was.info, mine.info, theirs.info, k, 'Phone, hours and links'));
+    return {out, both: [...both]};
+  }
+
+  $('saveBtn').addEventListener('click', async () => {
+    const mine = neat(data), wrong = problems(mine); let out = mine, joined = false;
+    if (wrong.length) return alert('Please fix before saving:\n\n• ' + wrong.join('\n• '));
+    const wait = v => { $('editor').inert = v; $('saveBtn').disabled = v; $('reloadBtn').disabled = v; }; /* nothing can be typed that the save would miss */
+    wait(true); $('saveSt').textContent = 'Saving…';
     try{
-      const latest = await ghRead(MENU_PATH);
-      await ghWrite(MENU_PATH, JSON.stringify(out, null, 2) + '\n', latest && latest.sha, 'Menu update from admin');
-      data = out; render(); setDirty(false);
-      $('saveSt').textContent = 'Saved at ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) + '. The site shows it in about a minute.';
-    }catch(e){
-      $('saveSt').textContent = 'Could not save: ' + e.message; $('saveBtn').disabled = false;
-    }
+      for (let tries = 1; ; tries++){
+        try{ sha = await writeMenu(out, sha); break; }
+        catch(e){
+          if (e.status !== 409 || tries > 3) throw e;
+          const now = await readMenu(), theirs = neat(now.data), m = merge(JSON.parse(base), mine, theirs);
+          if (m.both.length && !confirm('While you were editing, someone else changed the same part: ' + m.both.join(', ') + '.\n\nOK publishes yours in place of theirs. Cancel publishes nothing.')) throw new Error('To see what they changed, press Discard changes.');
+          out = m.out; sha = now.sha; joined = JSON.stringify(out) !== JSON.stringify(mine);
+          if (JSON.stringify(out) === JSON.stringify(theirs)) break; /* it is all there already */
+          await new Promise(r => setTimeout(r, 500 * (tries - 1)));
+        }
+      }
+      base = JSON.stringify(out); data = shape(JSON.parse(base));
+      wait(false); render(); setDirty(false);
+      $('saveSt').textContent = 'Saved at ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) + (joined ? ', together with a change someone else made meanwhile' : '') + '. The site shows it in about a minute.';
+    }catch(e){ wait(false); $('saveSt').textContent = 'Not saved. ' + e.message; $('saveBtn').focus(); }
   });
 
   window.addEventListener('beforeunload', e => { if (dirty){ e.preventDefault(); e.returnValue = ''; } });

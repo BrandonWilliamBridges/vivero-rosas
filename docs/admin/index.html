@@ -8,9 +8,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Menu admin · Vivero de Rosas</title>
 <style>
-:root{ --bg:#f6f4f0; --fg:#1b1a17; --mut:#625d55; --line:#dcd7cf; --card:#fff; --acc:#d9237a; --acc2:#f2b705; --ok:#1f7a3a; --err:#b3261e; color-scheme:light }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#141311; --fg:#f1ede6; --mut:#a39d93; --line:#2c2a26; --card:#1d1b18; --acc:#ff5fa8; --acc2:#f7c62d; --ok:#5ee36a; --err:#ff7b72; color-scheme:dark } }
-:root[data-theme="dark"]{ --bg:#141311; --fg:#f1ede6; --mut:#a39d93; --line:#2c2a26; --card:#1d1b18; --acc:#ff5fa8; --acc2:#f7c62d; --ok:#5ee36a; --err:#ff7b72; color-scheme:dark }
+:root{ --bg:#f6f4f0; --fg:#1b1a17; --mut:#625d55; --line:#dcd7cf; --card:#fff; --acc:#d9237a; --on:#fff; --acc2:#f2b705; --ok:#1f7a3a; --err:#b3261e; color-scheme:light }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#141311; --fg:#f1ede6; --mut:#a39d93; --line:#2c2a26; --card:#1d1b18; --acc:#ff5fa8; --on:#1b1a17; --acc2:#f7c62d; --ok:#5ee36a; --err:#ff7b72; color-scheme:dark } }
+:root[data-theme="dark"]{ --bg:#141311; --fg:#f1ede6; --mut:#a39d93; --line:#2c2a26; --card:#1d1b18; --acc:#ff5fa8; --on:#1b1a17; --acc2:#f7c62d; --ok:#5ee36a; --err:#ff7b72; color-scheme:dark }
 *{box-sizing:border-box}
 body{margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 Figtree, system-ui, -apple-system, "Segoe UI", sans-serif}
 .wrap{max-width:860px; margin:0 auto; padding:0 16px 120px}
@@ -26,20 +26,21 @@ p{margin:0}
 button{font:inherit; cursor:pointer}
 .btn{border:1.5px solid var(--line); background:var(--card); color:var(--fg); border-radius:999px; padding:8px 16px; font-weight:600; font-size:14px; text-decoration:none}
 .btn:hover{border-color:var(--fg)}
-.btn.p{background:var(--acc); border-color:var(--acc); color:#fff}
+.btn.p{background:var(--acc); border-color:var(--acc); color:var(--on)}
 .btn.p:disabled{opacity:.6; cursor:default}
 .btn.sm{padding:5px 11px; font-size:13px}
 .btn.ic{width:34px; height:34px; padding:0; display:inline-grid; place-items:center; border-radius:8px}
 input, textarea{font:inherit; font-size:16px; color:var(--fg); background:var(--card); border:1.5px solid var(--line); border-radius:8px; padding:9px 11px; width:100%}
-input:focus, textarea:focus{outline:none; border-color:var(--acc)}
+input:focus, textarea:focus{outline:none; border-color:var(--acc); box-shadow:0 0 0 1.5px var(--acc)}
+:is(button, a, summary, input[type="checkbox"]):focus-visible{outline:3px solid var(--acc); outline-offset:2px}
 label{display:grid; gap:4px; font-size:12px; font-weight:700; color:var(--mut); letter-spacing:.04em; text-transform:uppercase}
 label input, label textarea{font-weight:400; text-transform:none; letter-spacing:0}
 .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:12px}
 .item{display:grid; grid-template-columns:1fr 1fr; gap:10px 12px}
 .item .full{grid-column:1/-1}
 .item .row{grid-column:1/-1; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
-.item .row .ck{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; color:var(--fg); text-transform:none; letter-spacing:0}
-.item .row .ck input{width:18px; height:18px; margin:0}
+.ck{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; color:var(--fg); text-transform:none; letter-spacing:0}
+.ck input{width:18px; height:18px; margin:0}
 .item .row .sp{flex:1}
 .item .n{font-weight:800; color:var(--acc); font-size:13px; align-self:center}
 .price{max-width:140px}
@@ -50,7 +51,7 @@ label input, label textarea{font-weight:400; text-transform:none; letter-spacing
 .chip button:hover{color:var(--err)}
 .chipadd{display:flex; gap:8px; margin-top:10px; max-width:420px}
 .gate{max-width:460px; margin:60px auto 0; padding:0 16px}
-.gate .card{padding:24px; display:grid; gap:14px}
+.gate .card, .card-in{display:grid; gap:14px} .gate .card{padding:24px}
 .gate h2{margin:0}
 .msg{font-size:14px; min-height:20px}
 .msg.ok{color:var(--ok)} .msg.err{color:var(--err)}
@@ -62,6 +63,9 @@ details{margin-top:20px; color:var(--mut); font-size:14px}
 details summary{cursor:pointer; font-weight:600; color:var(--fg)}
 details code{background:var(--bg); padding:1px 5px; border-radius:4px}
 details ol, details ul{padding-left:20px; margin:8px 0}
+dialog{border:1px solid var(--line); border-radius:14px; background:var(--card); color:var(--fg); padding:24px; width:min(400px, calc(100vw - 32px))}
+dialog::backdrop{background:rgb(0 0 0 / .5)}
+dialog form{display:grid; gap:14px}
 .link{background:none; border:0; color:var(--mut); text-decoration:underline; padding:0; font-size:13px}
 @media (max-width:600px){ .item{grid-template-columns:1fr} }
 [hidden]{display:none !important}
@@ -76,16 +80,19 @@ details ol, details ul{padding-left:20px; margin:8px 0}
   <button class="btn sm" id="logoutBtn" hidden>Log out</button>
 </div></header>
 
+<main>
 <!-- ============ first use on this device ============ -->
 <section class="gate" id="setup" hidden>
   <div class="card">
     <h2>Set up this device</h2>
     <p class="hint">Done once per phone or computer. Paste your own GitHub access key, then choose the password you'll use to log in here. The key is kept only on this device, locked with your password. It is never published.</p>
-    <label>GitHub access key<input id="suToken" type="password" autocomplete="off" placeholder="github_pat_…"></label>
-    <label>Admin password<input id="suPw" type="password" autocomplete="new-password"></label>
-    <label>Repeat password<input id="suPw2" type="password" autocomplete="new-password"></label>
-    <button class="btn p" id="suBtn">Save and open the editor</button>
-    <p class="msg" id="suMsg"></p>
+    <form id="setupForm" class="card-in">
+      <label>GitHub access key<input id="suToken" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+      <label>Admin password<input id="suPw" type="password" autocomplete="new-password"></label>
+      <label>Repeat password<input id="suPw2" type="password" autocomplete="new-password"></label>
+      <button class="btn p" id="suBtn" type="submit">Save and open the editor</button>
+    </form>
+    <p class="msg" id="suMsg" role="status"></p>
     <details><summary>Where the access key comes from</summary>
       <p class="hint">Each person who edits the menu gets their own key. Never share one key between people: with separate keys, one person's access can be removed without touching anyone else's.</p>
       <ol>
@@ -109,13 +116,13 @@ details ol, details ul{padding-left:20px; margin:8px 0}
       <label>Password<input id="liPw" type="password" autocomplete="current-password" autofocus></label>
       <p style="margin-top:12px"><button class="btn p" id="liBtn" type="submit">Log in</button></p>
     </form>
-    <p class="msg" id="liMsg"></p>
-    <p><button class="link" id="resetBtn">Forgot the password? Set this device up again</button></p>
+    <p class="msg" id="liMsg" role="status"></p>
+    <p><button class="link" id="resetBtn">Forgot the password, or got a new key? Set this device up again</button></p>
   </div>
 </section>
 
 <!-- ============ editor ============ -->
-<main class="wrap" id="editor" hidden>
+<div class="wrap" id="editor" hidden>
   <h2>Phone, hours and socials<small>The business phone shows on the site with a tap-to-call link. Leave it empty to show no phone. Hours are free text, for example "Tue–Sun 7am–3pm". Socials appear as a "Follow us" line only when filled in; a handle like @viveroderosas or a full link both work.</small></h2>
   <div class="card item">
     <label>Business phone<input id="infoPhone" inputmode="tel" placeholder="832-555-0100"></label>
@@ -138,13 +145,13 @@ details ol, details ul{padding-left:20px; margin:8px 0}
 
   <h2>Carnes<small>The meats customers can pick for tacos, tortas, burritos, sopes and gorditas.</small></h2>
   <div class="chips" id="carnesList"></div>
-  <div class="chipadd"><input id="carneNew" placeholder="Add a carne, e.g. Lengua"><button class="btn" id="carneAdd">Add</button></div>
+  <div class="chipadd"><input id="carneNew" aria-label="Add a carne" placeholder="Add a carne, e.g. Lengua"><button class="btn" id="carneAdd">Add</button></div>
 
   <h2>Breakfast tacos<small>Name in English and Spanish. No prices are shown for these.</small></h2>
   <div id="breakfastList"></div>
   <button class="btn add" data-add="breakfast">+ Add breakfast taco</button>
 
-  <h2>Catering<small>Shows in the catering section of every design. Leave the packages empty until you have them.</small></h2>
+  <h2>Catering<small>Shows in the catering section of the site. Leave the packages empty until you have them.</small></h2>
   <div class="card item">
     <label class="full">Note (English)<textarea id="catEn" rows="2"></textarea></label>
     <label class="full">Note (Spanish)<textarea id="catEs" rows="2"></textarea></label>
@@ -156,14 +163,25 @@ details ol, details ul{padding-left:20px; margin:8px 0}
     <ul>
       <li>Saving publishes a new version of the site. GitHub takes about a minute to show it; refresh the site after that.</li>
       <li>If you only fill in the English name, the Spanish side shows the English text.</li>
-      <li>Prices are shown exactly as typed, so include the dollar sign: <code>$12</code> or <code>$2.50</code>.</li>
+      <li>Prices are shown as typed: <code>$12</code> or <code>$2.50</code>. A plain number gets its dollar sign when you save.</li>
+      <li>If two people save changes at once, both are kept. If they changed the same part, the editor asks before replacing anything.</li>
+      <li>To make a one-page menu to hand out, open the site, pick English or Spanish, and print the page.</li>
       <li>Use the arrows to reorder. Changes are not saved until you press <b>Save and publish</b>.</li>
     </ul>
   </details>
+</div>
 </main>
 
-<div class="savebar" id="savebar" hidden><div class="in">
-  <span class="st" id="saveSt"></span>
+<dialog id="pwDlg" aria-labelledby="pwTitle"><form id="pwForm" method="dialog">
+  <h2 id="pwTitle" style="margin:0">Change the password<small>For this device only.</small></h2>
+  <label>New password<input id="pwNew" type="password" autocomplete="new-password"></label>
+  <label>Repeat password<input id="pwNew2" type="password" autocomplete="new-password"></label>
+  <p class="msg" id="pwMsg" role="status"></p>
+  <div style="display:flex; gap:8px; justify-content:flex-end"><button class="btn" value="cancel" type="button" id="pwCancel">Cancel</button><button class="btn p">Change password</button></div>
+</form></dialog>
+
+<div class="savebar" id="savebar" role="region" aria-label="Save" hidden><div class="in">
+  <span class="st" id="saveSt" role="status"></span>
   <button class="btn" id="reloadBtn">Discard changes</button>
   <button class="btn p" id="saveBtn">Save and publish</button>
 </div></div>
