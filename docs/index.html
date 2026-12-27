@@ -223,6 +223,8 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .o3-letter dt{font-size:12px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; color:var(--cob)}
 .o3-letter dd{margin:0; font-size:18px}
 .o3-letter dd a{color:var(--cob)}
+.o3-letter .week{margin-top:6px; font-size:16px; color:var(--mut)}
+[data-week] span{display:block}
 .o3-foot{padding-block:22px; font-size:14px; color:var(--mut)}
 .socials{display:flex; flex-wrap:wrap; gap:8px 14px}
 .socials a{display:inline-flex; align-items:center; gap:6px; color:var(--cob); text-decoration:none; font-weight:600}
@@ -483,7 +485,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
       <dl>
         <div><dt><span class="en">Address</span><span class="es">Dirección</span></dt><dd><a href="https://www.google.com/maps/search/?api=1&query=13925+Cypress+North+Houston+Rd+Cypress+TX+77429" target="_blank" rel="noopener">13925 Cypress North Houston Rd</a>, Cypress, TX 77429</dd></div>
         <div data-phone-row hidden><dt><span class="en">Phone</span><span class="es">Teléfono</span></dt><dd><a data-phone-link href="#"></a> <button type="button" class="copy" data-copy="" aria-live="polite"><span class="en">Copy<span class="sr"> phone number</span></span><span class="es">Copiar<span class="sr"> número de teléfono</span></span></button></dd></div>
-        <div><dt><span class="en">Hours</span><span class="es">Horario</span></dt><dd><span class="en" data-hours-en></span><span class="es" data-hours-es></span></dd></div>
+        <div><dt><span class="en">Hours</span><span class="es">Horario</span></dt><dd><span class="en" data-hours-en></span><span class="es" data-hours-es></span><div class="week" data-week hidden></div></dd></div>
         <div data-socials-row hidden><dt><span class="en">Follow us</span><span class="es">Síguenos</span></dt><dd class="socials" data-socials></dd></div>
       </dl>
     </div>
@@ -527,7 +529,7 @@ let BREAKFAST = [
   {en:"Tocino con huevo (bacon and egg)", es:"Tocino con huevo"}
 ];
 let CATERING = {note_en:"", note_es:"", items:[]};
-let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tiktok:"", doordash:""};
+let INFO = {phone:"", hours_en:"", hours_es:"", week:{}, back:"", instagram:"", facebook:"", tiktok:"", doordash:""};
 
 (function(){
   const root = document.documentElement;
@@ -608,43 +610,91 @@ let INFO = {phone:"", hours_en:"", hours_es:"", instagram:"", facebook:"", tikto
     const links = [['instagram', ig, 'Instagram'], ['facebook', fb, 'Facebook'], ['tiktok', tt, 'TikTok'], ['doordash', dd, 'DoorDash']].filter(x => x[1]);
     document.querySelectorAll('[data-socials-row]').forEach(el => el.hidden = !links.length);
     document.querySelectorAll('[data-socials]').forEach(el => el.innerHTML = links.map(([k, u, n]) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + ICON[k] + n + '</a>').join(''));
-    try{
-      const ld1 = document.querySelector('script[type="application/ld+json"]');
-      const j1 = JSON.parse(ld1.textContent); const r1 = (j1['@graph'] || []).find(n => n['@type'] === 'Restaurant');
-      if (r1){ const same = [ig, fb, tt].filter(Boolean); if (same.length) r1.sameAs = same; else delete r1.sameAs; ld1.textContent = JSON.stringify(j1, null, 2); }
-    }catch(e){}
     document.querySelectorAll('[data-phone-cta]').forEach(el => { el.hidden = !digits; el.href = tel });
     document.querySelectorAll('[data-phone-text]').forEach(el => { el.textContent = nice });
     document.querySelectorAll('[data-phone-row]').forEach(el => { el.hidden = !digits; const a = el.querySelector('[data-phone-link]'); a.textContent = nice; a.href = tel; el.querySelector('.copy').dataset.copy = digits; });
-    /* hours typed in only one language show in both; until there are any, the line is a link to call */
-    const ask = t => '<a href="' + tel + '">' + t + '</a>';
-    const hEn = esc(INFO.hours_en || INFO.hours_es) || (digits ? ask("Call for today's hours") : 'Hours vary. Ask at the window.');
-    const hEs = esc(INFO.hours_es || INFO.hours_en) || (digits ? ask('Llama para el horario de hoy') : 'El horario varía. Pregunta en la ventanilla.');
-    document.querySelectorAll('[data-hours-en]').forEach(el => el.innerHTML = hEn);
-    document.querySelectorAll('[data-hours-es]').forEach(el => el.innerHTML = hEs);
+    renderHours();
+    /* keep the facts search engines read in step with menu.json */
     try{
-      const ld0 = document.querySelector('script[type="application/ld+json"]');
-      const j0 = JSON.parse(ld0.textContent); const r0 = (j0['@graph'] || []).find(n => n['@type'] === 'Restaurant');
-      if (r0){ if (digits) r0.telephone = '+1-' + nice; else delete r0.telephone; ld0.textContent = JSON.stringify(j0, null, 2); }
-    }catch(e){}
-    /* keep Google's structured menu data in sync */
-    try{
-      const ld = document.querySelector('script[type="application/ld+json"]');
-      const j = JSON.parse(ld.textContent);
-      const r = (j['@graph'] || []).find(n => n['@type'] === 'Restaurant');
-      const item = m => ({"@type":"MenuItem", name: m.en, description: m.xen || undefined, offers: {"@type":"Offer", price: String(m.p || '').replace(/[^0-9.]/g,''), priceCurrency:"USD"}});
-      if (r && r.hasMenu){
-        r.hasMenu.hasMenuSection = [
-          {"@type":"MenuSection", name:"Tacos & Plates", hasMenuItem: MENU.map(item)},
-          {"@type":"MenuSection", name:"Lunch Combos", hasMenuItem: COMBOS.map(item)},
-          {"@type":"MenuSection", name:"Carnes (meats)", description: CARNES.join(', ')},
-          {"@type":"MenuSection", name:"Breakfast Tacos", description: BREAKFAST.map(b => b.en).join(', ') + '. Flour or corn tortilla.'},
-          {"@type":"MenuSection", name:"Drinks", description:"Agua fresca del día, 100% natural"}
-        ].concat(CATERING && CATERING.items && CATERING.items.length ? [{"@type":"MenuSection", name:"Catering", hasMenuItem: CATERING.items.map(item)}] : []);
-        ld.textContent = JSON.stringify(j, null, 2);
-      }
+      const ld = document.querySelector('script[type="application/ld+json"]'), j = JSON.parse(ld.textContent);
+      const r = j['@graph'].find(n => n['@type'] === 'Restaurant'), l = BASE ? 'es' : 'en';
+      const item = m => ({"@type":"MenuItem", name: m[l] || m.en, description: m['x' + l] || m.xen || undefined, offers: {"@type":"Offer", price: String(m.p || '').replace(/[^0-9.]/g,''), priceCurrency:"USD"}});
+      r.telephone = digits ? '+1-' + nice : undefined;
+      r.sameAs = [ig, fb, tt].filter(Boolean); if (!r.sameAs.length) delete r.sameAs;
+      r.openingHoursSpecification = hoursData(); if (!r.openingHoursSpecification.length) delete r.openingHoursSpecification;
+      r.hasMenu.hasMenuSection = [
+        {"@type":"MenuSection", name:"Tacos & Plates", hasMenuItem: MENU.map(item)},
+        {"@type":"MenuSection", name:"Lunch Combos", hasMenuItem: COMBOS.map(item)},
+        {"@type":"MenuSection", name:"Carnes (meats)", description: CARNES.join(', ')},
+        {"@type":"MenuSection", name:"Breakfast Tacos", description: BREAKFAST.map(b => b.en).join(', ') + '. Flour or corn tortilla.'},
+        {"@type":"MenuSection", name:"Drinks", description:"Agua fresca del día, 100% natural"}
+      ].concat(CATERING && CATERING.items && CATERING.items.length ? [{"@type":"MenuSection", name:"Catering", hasMenuItem: CATERING.items.map(item)}] : []);
+      ld.textContent = JSON.stringify(j, null, 2);
     }catch(e){}
   }
+
+  /* ---------- hours ----------
+     menu.json holds the times for each day in info.week, like {"mon":"06:30-20:30", "sun":""}; a day without times is closed.
+     info.back is the first day open again after days off ("2027-01-04"); it stops counting by itself when that day comes. */
+  const DAYS = ['sun','mon','tue','wed','thu','fri','sat'];
+  const span = v => { const m = /^(\d\d):(\d\d)-(\d\d):(\d\d)$/.exec(v || ''); if (!m) return null;
+    const o = m[1] * 60 + +m[2], c = m[3] * 60 + +m[4]; return {o, c: c > o ? c : c + 1440}; }; /* closing after midnight */
+  const clock = (t, l) => { const h = Math.floor(t / 60) % 24, m = t % 60;
+    return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + '\u00a0' + (l === 'es' ? (h < 12 ? 'a.m.' : 'p.m.') : (h < 12 ? 'am' : 'pm')); }; /* \u00a0 keeps "6:30 am" on one line */
+  const las = t => (Math.floor(t / 60) % 12 === 1 ? 'la ' : 'las ') + clock(t, 'es');
+  const day = (n, l, o) => new Date(Date.UTC(2023, 0, 1 + n)).toLocaleDateString(l === 'es' ? 'es-MX' : 'en-US', Object.assign({timeZone:'UTC', weekday:'long'}, o)); /* 0 is a Sunday */
+  function houston(){ /* the day and time at the truck, wherever the phone is */
+    const p = {}; new Intl.DateTimeFormat('en-US', {timeZone:'America/Chicago', hourCycle:'h23', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}).formatToParts(new Date()).forEach(x => { p[x.type] = x.value });
+    return {date: Date.UTC(p.year, p.month - 1, p.day) / 864e5, t: (p.hour % 24) * 60 + +p.minute};
+  }
+  const weekday = date => (date + 4) % 7; /* day 0, January 1, 1970, was a Thursday */
+  const week = () => DAYS.map(d => span((INFO.week || {})[d]));
+  const back = now => { const b = Date.parse((INFO.back || '') + 'T00:00:00Z') / 864e5; return b > now.date ? b : 0; };
+  /* {en, es} for the line that says whether the truck is open now, or null when no times have been entered */
+  function openLine(){
+    const now = houston(), w = week(), off = back(now), has = w.some(Boolean);
+    const on = date => ({en: new Date(date * 864e5).toLocaleDateString('en-US', {timeZone:'UTC', weekday:'long', month:'long', day:'numeric'}),
+                         es: 'el ' + new Date(date * 864e5).toLocaleDateString('es-MX', {timeZone:'UTC', weekday:'long', month:'long', day:'numeric'}).replace(',', '')});
+    if (off && !has) return {en: 'Closed. Back ' + on(off).en, es: 'Cerrado. Regresamos ' + on(off).es};
+    if (!has) return null;
+    if (!off) for (const i of [1, 0]){ /* yesterday may run past midnight */
+      const s = w[weekday(now.date - i)], t = now.t + i * 1440;
+      if (s && t >= s.o && t < s.c) return {en: 'Open now until ' + clock(s.c, 'en'), es: 'Abierto ahora, hasta ' + las(s.c)};
+    }
+    for (let date = off || now.date; ; date++){
+      const s = w[weekday(date)]; if (!s || (date === now.date && now.t >= s.o)) continue;
+      if (off) return {en: 'Closed. Back ' + on(date).en + ' at ' + clock(s.o, 'en'), es: 'Cerrado. Regresamos ' + on(date).es + ' a ' + las(s.o)};
+      if (date === now.date) return {en: 'Opens today at ' + clock(s.o, 'en'), es: 'Abre hoy a ' + las(s.o)};
+      if (date === now.date + 1) return {en: 'Closed now. Opens tomorrow at ' + clock(s.o, 'en'), es: 'Cerrado ahora. Abre mañana a ' + las(s.o)};
+      return {en: 'Closed now. Opens ' + day(weekday(date), 'en') + ' at ' + clock(s.o, 'en'), es: 'Cerrado ahora. Abre el ' + day(weekday(date), 'es') + ' a ' + las(s.o)};
+    }
+  }
+  /* neighboring days with the same times, starting on Monday: [first day, last day, times] */
+  function runs(){
+    const w = week(), out = [];
+    [1,2,3,4,5,6,0].forEach(d => { const s = w[d], k = s ? s.o + '-' + s.c : '', z = out[out.length - 1]; if (z && z[3] === k) z[1] = d; else out.push([d, d, s, k]); });
+    return out;
+  }
+  const hoursData = () => runs().filter(r => r[2]).map(r => { const d = []; for (let i = r[0]; ; i = (i + 1) % 7){ d.push(day(i, 'en')); if (i === r[1]) break; }
+    const hm = t => String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+    return {"@type":"OpeningHoursSpecification", dayOfWeek: d, opens: hm(r[2].o), closes: hm(r[2].c)}; });
+  function renderHours(){
+    const digits = String(INFO.phone || '').replace(/\D/g, ''), put = (q, h) => document.querySelectorAll(q).forEach(el => { if (el.innerHTML !== h) el.innerHTML = h }); /* leave it alone when nothing changed: someone may be on the link */
+    const ask = t => '<a href="tel:+1' + digits + '">' + t + '</a>';
+    const own = {en: esc(INFO.hours_en || INFO.hours_es), es: esc(INFO.hours_es || INFO.hours_en)}; /* hours in the owner's words; typed in one language, they show in both */
+    const now = openLine();
+    /* until there are any hours, the line is a link to call */
+    put('[data-hours-en]', now ? now.en : own.en || (digits ? ask("Call for today's hours") : 'Hours vary. Ask at the window.'));
+    put('[data-hours-es]', now ? now.es : own.es || (digits ? ask('Llama para el horario de hoy') : 'El horario varía. Pregunta en la ventanilla.'));
+    const any = week().some(Boolean), name = (d, l) => day(d, l, {weekday:'short'}).replace('.', ''), cap = v => v[0].toUpperCase() + v.slice(1);
+    const lines = any ? runs().map(([a, b, s]) => { const all = a === 1 && b === 0;
+      const d = l => all ? (l === 'es' ? 'Todos los días' : 'Every day') : cap(name(a, l)) + (a === b ? '' : (l === 'es' ? ' a ' : ' to ') + name(b, l));
+      return bi(d('en') + ': ' + (s ? clock(s.o, 'en') + ' to ' + clock(s.c, 'en') : 'closed'), d('es') + ': ' + (s ? clock(s.o, 'es') + ' a ' + clock(s.c, 'es') : 'cerrado')); }) : [];
+    if (now && own.en) lines.push(bi(own.en, own.es));
+    document.querySelectorAll('[data-week]').forEach(el => { el.hidden = !lines.length; el.innerHTML = lines.join(''); });
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHours() }); /* a page left open says the right thing when it comes back */
+
   renderMenus();
   /* live menu: menu.json is edited from the admin page and committed to the site */
   fetch(BASE + 'menu.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(d => {
